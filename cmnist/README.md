@@ -15,10 +15,9 @@ python cmnist/xai.py                  # 4. contrafactual de cor e árvore substi
 python cmnist/figures.py              # 5. figuras e tabela -> results/figures/cmnist_*
 ```
 
-Enquanto o `shared/fishr_ei.py` não existir, os passos 2 e 3 saltam o `fishr_ei` com um aviso.
-Quando existir: `python cmnist/select_inference.py --methods fishr_ei` e
-`python cmnist/run_grid.py --splits erm_errors fishr_ei` (o `run_grid.py` retoma onde parou e
-não refaz células que já estão no CSV). O MNIST é lido de `~/datasets/mnist`
+O `run_grid.py` retoma onde parou e não refaz células que já estão no CSV (`--overwrite` para refazer).
+Antes da primeira corrida, `results/raw/cmnist.csv` não pode ter as linhas do Checkpoint 2
+(estão em `results/cmnist/checkpoint2_sweep.csv`). O MNIST é lido de `~/datasets/mnist`
 (o mesmo sítio que o script oficial) ou de `$MNIST_ROOT`.
 
 Smoke test rápido (segundos, resultados sem significado):
@@ -62,8 +61,8 @@ nem os ambientes verdadeiros entram na escolha.
 4. Escolhe-se, por ruído e por método, o candidato com melhor média nas 3 seeds; empate → menos passos.
 
 Candidatos por defeito: EIIL passos {1000, 10000} × lr {1e-3, 1e-2} (10000 e 1e-3 são os do repo
-oficial); Fishr-EI passos {1000, 5000} × lr {1e-3, 1e-2} (ajustar com `--fishr-ei-steps`/`--fishr-ei-lrs`
-aos valores que o Afonso recomendar).
+oficial). O Fishr-EI do `shared/fishr_ei.py` é uma procura combinatória que converge sozinha e ignora
+o lr, por isso não tem hiperparâmetros a escolher: corre com um só candidato (100 passos máx.).
 
 Porquê este critério: a exatidão média na validação favorece modelos que usam a cor (a cor prevê
 80–90% do treino), e a pior exatidão só nos grupos do próprio candidato favorece divisões quase

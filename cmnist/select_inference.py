@@ -138,8 +138,9 @@ def main():
                         choices=["eiil", "fishr_ei"])
     parser.add_argument("--eiil-steps", type=int, nargs="+", default=[1000, 10000])
     parser.add_argument("--eiil-lrs", type=float, nargs="+", default=[1e-3, 1e-2])
-    parser.add_argument("--fishr-ei-steps", type=int, nargs="+", default=[1000, 5000])
-    parser.add_argument("--fishr-ei-lrs", type=float, nargs="+", default=[1e-3, 1e-2])
+    parser.add_argument("--fishr-ei-steps", type=int, nargs="+", default=[100])
+    # shared/fishr_ei.py ignora o lr (procura combinatória): um só candidato
+    parser.add_argument("--fishr-ei-lrs", type=float, nargs="+", default=[0.0])
     parser.add_argument("--mnist-root", default=None)
     parser.add_argument("--fishr-steps", type=int, default=None, help="só para testes rápidos")
     args = parser.parse_args()
