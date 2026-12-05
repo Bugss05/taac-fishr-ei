@@ -1,0 +1,37 @@
+{
+  "eiil": {
+    "infer": "steps=10000,lr=0.001",
+    "setting": "lambda=1000,l2=0.1",
+    "val_wga_mean": 0.6710300429184549
+  },
+  "erm": {
+    "infer": "",
+    "setting": "l2=0.001",
+    "val_wga_mean": 0.584763948497854
+  },
+  "erm_control": {
+    "infer": "",
+    "setting": "l2=0.001",
+    "val_wga_mean": 0.46909871244635193
+  },
+  "erm_errors": {
+    "infer": "",
+    "setting": "lambda=100,l2=0.1",
+    "val_wga_mean": 0.6581545064377682
+  },
+  "fishr_ei": {
+    "infer": "",
+    "setting": "lambda=10000,l2=0.01",
+    "val_wga_mean": 0.7370115202168511
+  },
+  "random": {
+    "infer": "",
+    "setting": "lambda=1e+06,l2=0.1",
+    "val_wga_mean": 0.6663090128755365
+  },
+  "true": {
+    "infer": "",
+    "setting": "lambda=1e+06,l2=0.1",
+    "val_wga_mean": 0.6922746781115879
+  }
+}

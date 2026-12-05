@@ -17,7 +17,7 @@ Seleção de modelo: lambda e l2 escolhidos pela worst-group accuracy da VALIDA�
 (média das seeds). O teste nunca entra na escolha.
 
 Uso:
-    python waterbirds/train_last_layer.py                  # grelha completa, 5 seeds
+    python waterbirds/train_last_layer.py                  # grelha completa (exploratória)
     python waterbirds/train_last_layer.py --seeds 0 1 --quick
 """
 import argparse
@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FEATS = ROOT / "data" / "waterbirds_feats"
 RAW = ROOT / "results" / "raw"
 GRID_CSV = Path(__file__).resolve().parent / "grid_val.csv"
-FINAL_CSV = RAW / "waterbirds.csv"
+# exploratório (ERM / Fishr true / Fishr random). A tabela final é escrita por run_grid.py
+FINAL_CSV = Path(__file__).resolve().parent / "legacy_final.csv"
 COLS = ["dataset", "method", "setting", "seed", "train_acc", "test_acc",
         "worst_group_acc", "partition_purity"]
 
@@ -212,7 +213,6 @@ def main():
               f"{np.mean([r['val_wga'] for r in by_setting[best]]):.3f})")
         final += by_setting[best]
 
-    RAW.mkdir(parents=True, exist_ok=True)
     with open(FINAL_CSV, "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
         wr.writeheader(); wr.writerows(final)
