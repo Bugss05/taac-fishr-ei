@@ -9,6 +9,8 @@ dependencies:
   - matplotlib
   - pillow
   - tabulate
+  - scipy
+  - scikit-learn
   - jupyter
   - pip
   - pip:
