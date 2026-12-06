@@ -41,7 +41,7 @@ git clone https://github.com/ecreager/eiil external/eiil
    (único passo pesado, GPU; ou usar as features float16 do zip), `python waterbirds/reference.py` (ERM de referência
    por seed -> `data/waterbirds/ref_*.npz`), `python waterbirds/run_grid.py` (5 divisões x 10 seeds ->
    `results/raw/waterbirds.csv`), `python waterbirds/xai_surrogate.py` (-> `results/xai/`).
-3. Colored MNIST (Pessoa B): `cmnist/` (ver o README da pasta; escreve `results/raw/cmnist.csv`).
+3. Colored MNIST (Pessoa B): [cmnist/README.md](cmnist/README.md) (escreve `results/raw/cmnist.csv`).
 4. `notebooks/final.ipynb`: por defeito só lê `results/raw/*.csv` e gera tabelas, testes e figuras
    (`RUN_EXPERIMENTS = True` volta a correr tudo, com `QUICK` para uma grelha mínima).
 5. Testes: `python -m pytest tests -q`.

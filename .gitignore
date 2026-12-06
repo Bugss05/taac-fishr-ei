@@ -227,3 +227,4 @@ external/*
 *.pt
 *.npy
 .claude/
+*.done

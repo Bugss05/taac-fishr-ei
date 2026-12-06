@@ -1,0 +1,44 @@
+{
+  "0.10": {
+    "eiil": {
+      "n_steps": 1000,
+      "lr": 0.001,
+      "score": 0.52125,
+      "all_candidates_collapsed": false
+    },
+    "fishr_ei": {
+      "n_steps": 100,
+      "lr": 0.0,
+      "score": 0.49132,
+      "all_candidates_collapsed": false
+    }
+  },
+  "0.25": {
+    "eiil": {
+      "n_steps": 1000,
+      "lr": 0.001,
+      "score": 0.57073,
+      "all_candidates_collapsed": false
+    },
+    "fishr_ei": {
+      "n_steps": 100,
+      "lr": 0.0,
+      "score": 0.48669,
+      "all_candidates_collapsed": false
+    }
+  },
+  "0.05": {
+    "eiil": {
+      "n_steps": 10000,
+      "lr": 0.001,
+      "score": 0.4597,
+      "all_candidates_collapsed": false
+    },
+    "fishr_ei": {
+      "n_steps": 100,
+      "lr": 0.0,
+      "score": 0.49926,
+      "all_candidates_collapsed": false
+    }
+  }
+}
