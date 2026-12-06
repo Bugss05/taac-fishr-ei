@@ -14,15 +14,34 @@ pip install wilds pandas matplotlib pillow jupyter
 ```
 python waterbirds/download_data.py          # ~2 GB para data/
 python waterbirds/extract_features.py       # único passo pesado (GPU)
-python waterbirds/train_last_layer.py --quick   # teste rápido do pipeline
-python waterbirds/train_last_layer.py       # grelha completa, 5 seeds -> results/raw/waterbirds.csv
+python waterbirds/reference.py              # ERM de referência por seed -> data/waterbirds/ref_{seed}.npz
+python waterbirds/run_grid.py               # 5 divisões x 10 seeds -> results/raw/waterbirds.csv (~1h40 em GPU)
+python waterbirds/xai_surrogate.py          # árvore substituta -> results/xai/waterbirds_surrogate.csv
 ```
-Depois abrir `analysis.ipynb` (gera a tabela em `results/figures/`).
+`--quick` em `run_grid.py` testa o pipeline em minutos (2 seeds, grelha mínima).
+`train_last_layer.py` fica como exploração (ERM / Fishr true / Fishr random); já não escreve em `results/raw/`.
+
+## Divisões (coluna `method`)
+`true`, `random` (já existiam), `erm_errors` (acertos vs erros do ERM de referência), `eiil` (`eiil.py`: maximização do
+IRMv1 sobre os gradientes do ERM de referência) e `fishr_ei` (`shared/fishr_ei.py`). Mais `erm` (a referência) e
+`erm_control` (ERM parado no passo 300, o controlo do calendário). `setting` = `default`.
+O Fishr de cada divisão usa os mesmos passos, batch e lr; só muda o `env` de cada exemplo.
+
+## Seleção de hiperparâmetros (só validação)
+Por método, lambda in {1e2..1e6}, l2 in {1e-3, 1e-2, 1e-1} e, no EIIL, (passos, lr) da inferência in {(2000, 1e-2), (10000, 1e-3)}:
+escolhe-se o conjunto com maior worst-group da VALIDAÇÃO oficial, média das 10 seeds. O teste só é lido para reportar.
+O que foi escolhido fica em `selected_hparams.json`; a grelha completa em `grid_val.csv`; o tamanho dos grupos e a pureza
+por (seed, divisão) em `diagnostics.csv`. O Fishr-EI não tem hiperparâmetros de inferência (procura combinatória).
+O ERM de referência usa o l2 escolhido na validação (`data/waterbirds/ref_config.json`).
+
+## Pureza
+Medida contra "o fundo concorda com o pássaro" (g0, g3 = 1), com a melhor correspondência de rótulos. Tudo num grupo dá 0.95
+(fração maioritária), por isso só conta acima disso. Em `true` e `random` é só descritiva.
 
 ## Grupos
 `g = 2*y + place`: g0 terrestre/terra, g1 terrestre/água (minoritário),
 g2 aquático/terra (minoritário), g3 aquático/água.
-Treino (4795): 3498 / 184 / 56 / 1057.
+Treino (4795): 3498 / 184 / 56 / 1057. 10 seeds (com 5 pares o Wilcoxon nunca passa de p = 0.0625).
 
 ## Regra de construção dos ambientes (para a professora)
 Ambientes verdadeiros (`--minority_frac_env2`, por defeito 0.9), por seed:

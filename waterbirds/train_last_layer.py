@@ -17,7 +17,7 @@ Seleção de modelo: lambda e l2 escolhidos pela worst-group accuracy da VALIDA�
 (média das seeds). O teste nunca entra na escolha.
 
 Uso:
-    python waterbirds/train_last_layer.py                  # grelha completa, 5 seeds
+    python waterbirds/train_last_layer.py                  # grelha completa (exploratória)
     python waterbirds/train_last_layer.py --seeds 0 1 --quick
 """
 import argparse
@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FEATS = ROOT / "data" / "waterbirds_feats"
 RAW = ROOT / "results" / "raw"
 GRID_CSV = Path(__file__).resolve().parent / "grid_val.csv"
-FINAL_CSV = RAW / "waterbirds.csv"
+# exploratório (ERM / Fishr true / Fishr random). A tabela final é escrita por run_grid.py
+FINAL_CSV = Path(__file__).resolve().parent / "legacy_final.csv"
 COLS = ["dataset", "method", "setting", "seed", "train_acc", "test_acc",
         "worst_group_acc", "partition_purity"]
 
@@ -94,7 +95,9 @@ def fishr_penalty(w, b, xs, ys):
     return ((v - v.mean(0, keepdim=True)) ** 2).mean(dim=1).mean()
 
 
-def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr):
+def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr, use_penalty=True):
+    """use_penalty=False: controlo lambda=0. Mantém a amostragem por ambiente, o calendário e o
+    reinício do otimizador, mas a perda é só a NLL média dos ambientes + l2 (sem penalização)."""
     torch.manual_seed(seed)
     gen = torch.Generator(device="cpu").manual_seed(seed)
     d = X.shape[1]
@@ -115,8 +118,10 @@ def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr):
                 idx = ei[torch.randint(0, len(ei), (bs,), generator=gen).to(DEV)]
                 xs.append(X[idx]); ys.append(y[idx])
                 nlls.append(F.binary_cross_entropy_with_logits(X[idx] @ w + b, y[idx]))
-            pen = fishr_penalty(w, b, xs, ys)
+            pen = fishr_penalty(w, b, xs, ys) if use_penalty else 0.0
             pw = lam if step >= anneal else 1.0
+            if not use_penalty:
+                pw = 0.0
             loss = torch.stack(nlls).mean() + l2 * (w ** 2).sum() + pw * pen
             if pw > 1.0:
                 loss = loss / pw
@@ -212,7 +217,6 @@ def main():
               f"{np.mean([r['val_wga'] for r in by_setting[best]]):.3f})")
         final += by_setting[best]
 
-    RAW.mkdir(parents=True, exist_ok=True)
     with open(FINAL_CSV, "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore")
         wr.writeheader(); wr.writerows(final)
