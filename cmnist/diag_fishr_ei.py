@@ -51,6 +51,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--mnist-root", default=None)
     ap.add_argument("--no-train", action="store_true", help="só a composição (segundos)")
+    ap.add_argument("--train", nargs="+", default=["true", "eiil", "fishr_ei", "ideal_cor"],
+                    help="divisões a treinar (a composição mostra sempre todas)")
     args = ap.parse_args()
     device = get_device()
     print("device:", device, flush=True)
@@ -81,6 +83,8 @@ def main():
             fitt = torch.as_tensor(fit, device=device)
             print("%-10s %8s %8s %6s" % ("divisão", "treino", "teste", "seg"))
             for name, s in divs.items():
+                if name not in args.train:
+                    continue
                 t0 = time.time()
                 env = torch.as_tensor(s, dtype=torch.float32, device=device)
                 _, m = train_fishr(tr["x"][fitt], tr["y"][fitt], env[fitt], te["x"], te["y"],
