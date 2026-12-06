@@ -32,6 +32,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,7 +159,8 @@ def main():
     ap.add_argument("--noises", type=float, nargs="+", default=[0.05, 0.25])
     ap.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
     ap.add_argument("--train", nargs="+", default=list(SPLITS), choices=list(SPLITS))
-    ap.add_argument("--workers", type=int, default=3, help="processos em paralelo (um por ruído x seed)")
+    ap.add_argument("--workers", type=int, default=2,
+                    help="processos em paralelo (um por ruído x seed); cada um ocupa ~3-4 GB de GPU")
     ap.add_argument("--threads", type=int, default=0, help="threads do torch por processo (0 = automático)")
     ap.add_argument("--out", default="results/cmnist/diag_sweep.csv")
     ap.add_argument("--mnist-root", default=None)
@@ -197,28 +199,54 @@ def main():
     new_file = not out.exists() or args.overwrite
     mode = "w" if args.overwrite else "a"
     t_start = time.time()
-    with open(out, mode, newline="", encoding="utf-8") as fh, \
-            ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with open(out, mode, newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS)
         if new_file:
             writer.writeheader()
-        futures = {pool.submit(run_cell, n, s, todo, args.steps, args.ref_steps,
-                               args.mnist_root, args.threads): (n, s) for n, s, todo in jobs}
-        for k, fut in enumerate(as_completed(futures), 1):
-            n, s = futures[fut]
-            try:
-                rows = fut.result()
-            except Exception as exc:  # uma célula falhada não pára as outras
-                print("[%d/%d] ruído %.2f seed %d FALHOU: %r" % (k, len(jobs), n, s, exc), flush=True)
-                continue
+
+        def record(rows, k, total, n, s):
             stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             for r in rows:
                 r.update(meta, row_id=uuid.uuid4().hex[:12], timestamp_utc=stamp)
                 writer.writerow({c: r.get(c, "") for c in COLUMNS})
             fh.flush()
-            print("[%d/%d] ruído %.2f seed %d: %s" % (k, len(jobs), n, s, "  ".join(
+            print("[%d/%d] ruído %.2f seed %d: %s" % (k, total, n, s, "  ".join(
                 "%s teste %.3f%s" % (r["split"], r["test_acc"], " (colapso)" if r["collapsed"] else "")
                 for r in rows)), flush=True)
+
+        pending = list(jobs)
+        workers = args.workers
+        k = 0
+        while pending:
+            retry = []
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(run_cell, n, s, todo, args.steps, args.ref_steps,
+                                       args.mnist_root, args.threads): (n, s, todo)
+                           for n, s, todo in pending}
+                for fut in as_completed(futures):
+                    n, s, todo = futures[fut]
+                    try:
+                        rows = fut.result()
+                    except BrokenProcessPool:
+                        retry.append((n, s, todo))   # um processo morreu (ex.: memória da GPU)
+                        continue
+                    except Exception as exc:          # erro real nesta célula: não repetir
+                        k += 1
+                        print("[%d/%d] ruído %.2f seed %d FALHOU: %r" % (k, len(jobs), n, s, exc),
+                              flush=True)
+                        continue
+                    k += 1
+                    record(rows, k, len(jobs), n, s)
+            if retry and workers == 1:
+                for n, s, _ in retry:
+                    k += 1
+                    print("[%d/%d] ruído %.2f seed %d FALHOU mesmo com 1 processo" % (k, len(jobs), n, s))
+                break
+            if retry:
+                workers = max(1, workers // 2)
+                print("AVISO: um processo morreu (provavelmente memória da GPU). A repetir %d células "
+                      "com %d processo(s)." % (len(retry), workers), flush=True)
+            pending = retry
     print("feito em %.0fs -> %s" % (time.time() - t_start, out))
 
 
