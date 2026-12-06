@@ -100,3 +100,28 @@ def plot_lines_vs_noise(df, ax, metric="test_acc"):
     ax.set_xlabel("ruído de etiqueta"); ax.set_ylabel(metric)
     ax.set_title("Colored MNIST: exatidão de teste vs ruído (IC 95%)")
     ax.legend(fontsize=7)
+
+
+def lambda0_control(raw: pd.DataFrame, ctrl: pd.DataFrame, metric: str = "worst_group_acc") -> pd.DataFrame:
+    """Efeito da penalização por divisão: Fishr (λ escolhido) vs o mesmo treino com λ=0.
+
+    ctrl = results/controls/waterbirds_lambda0.csv (l2 escolhido na validação por divisão).
+    Wilcoxon emparelhado por seed; Holm sobre as divisões (5 testes, uma família própria).
+    """
+    from scipy import stats as sps
+    best = (ctrl.groupby(["method", "setting"]).val_wga.mean().reset_index()
+            .sort_values("val_wga").groupby("method").tail(1))
+    rows = []
+    for m, s in zip(best["method"], best["setting"]):
+        z = ctrl[(ctrl.method == m) & (ctrl.setting == s)].set_index("seed")
+        p = raw[(raw.dataset == "waterbirds") & (raw.method == m)].set_index("seed")
+        idx = z.index.intersection(p.index)
+        d = (p.loc[idx, metric] - z.loc[idx, metric]).dropna()
+        pv = float(sps.wilcoxon(p.loc[d.index, metric], z.loc[d.index, metric]).pvalue) if len(d) else np.nan
+        rows.append({"divisão": m, "λ=0": z.loc[idx, metric].mean(), "com penalização": p.loc[idx, metric].mean(),
+                     "efeito da penalização": d.mean(), "seeds a favor": "%d/%d" % ((d > 0).sum(), len(d)),
+                     "p": pv, "l2 (λ=0)": s.split("l2=")[1], "exatidão λ=0": z.loc[idx, "test_acc"].mean()})
+    out = pd.DataFrame(rows)
+    out["p ajustado"] = stats.holm(out["p"].to_numpy())
+    out["_o"] = out["divisão"].map({m: i for i, m in enumerate(ORDER)})
+    return out.sort_values("_o").drop(columns="_o").reset_index(drop=True)

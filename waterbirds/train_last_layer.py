@@ -95,7 +95,9 @@ def fishr_penalty(w, b, xs, ys):
     return ((v - v.mean(0, keepdim=True)) ** 2).mean(dim=1).mean()
 
 
-def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr):
+def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr, use_penalty=True):
+    """use_penalty=False: controlo lambda=0. Mantém a amostragem por ambiente, o calendário e o
+    reinício do otimizador, mas a perda é só a NLL média dos ambientes + l2 (sem penalização)."""
     torch.manual_seed(seed)
     gen = torch.Generator(device="cpu").manual_seed(seed)
     d = X.shape[1]
@@ -116,8 +118,10 @@ def train_one(X, y, env, method, lam, l2, seed, steps, anneal, bs, lr):
                 idx = ei[torch.randint(0, len(ei), (bs,), generator=gen).to(DEV)]
                 xs.append(X[idx]); ys.append(y[idx])
                 nlls.append(F.binary_cross_entropy_with_logits(X[idx] @ w + b, y[idx]))
-            pen = fishr_penalty(w, b, xs, ys)
+            pen = fishr_penalty(w, b, xs, ys) if use_penalty else 0.0
             pw = lam if step >= anneal else 1.0
+            if not use_penalty:
+                pw = 0.0
             loss = torch.stack(nlls).mean() + l2 * (w ** 2).sum() + pw * pen
             if pw > 1.0:
                 loss = loss / pw
