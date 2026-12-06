@@ -37,7 +37,7 @@ git clone https://github.com/ecreager/eiil external/eiil
 
 ## Correr, por ordem
 1. Waterbirds (Pessoa C): ver [waterbirds/README.md](waterbirds/README.md).
-2. Colored MNIST (Pessoa B): `cmnist/` (por preencher).
+2. Colored MNIST (Pessoa B): ver [cmnist/README.md](cmnist/README.md) (ordem de execução e regra de validação).
 3. Resumo: `notebooks/checkpoint2_summary.ipynb` junta `results/raw/*.csv`.
 
 Formato dos resultados: `dataset,method,setting,seed,train_acc,test_acc,worst_group_acc,partition_purity`.
