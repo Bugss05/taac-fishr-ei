@@ -231,7 +231,7 @@ build(2, "2 Idea", (s, k) => {
   s.addNotes(SP("Afonso", "0:10") + "No Checkpoint 2 testámos o critério num exemplo linear: o Fishr-EI recuperava os grupos de cor com pureza 0.93 a 0.94. A hipótese era: se recupera os grupos, o Fishr treinado neles aproxima-se do teto. Guardem a palavra pureza: vamos ver que era a métrica errada.");
 }
 build(2, "2 Idea", (s, k) => {
-  frame(s, "11", 1, "EIIL's inference tuned on held-out training data (seeds 100 to 102, worst-group validation); Fishr-EI has nothing to tune. Annex A6.");
+  frame(s, "11", 1, "Nothing is tuned on test data. EIIL's inference: held-out training data on Colored MNIST, the validation set on Waterbirds. Fishr-EI has nothing to tune. Annex A6.");
   title(s, "Design: each split answers one question");
   const sp = [["true", "ceiling", "How good can it get?", false], ["random", "floor", "What do we get with no information?", false], ["ERM errors", "JTT-style heuristic", "Is a simple heuristic enough?", false],
     ["EIIL", "direct competitor", "Is first order enough?", false], ["Fishr-EI", "ours", "Does second order help?", true]];
@@ -242,7 +242,7 @@ build(2, "2 Idea", (s, k) => {
     label(s, r, x + 0.13, 2.42, bw - 0.2, ours ? RUST : MID);
     body(s, q, x + 0.13, 2.8, bw - 0.26, 0.85, { fontSize: 12.5, italic: true });
   });
-  body(s, [{ text: "Same Fishr, same hyperparameters (the paper's), same data on every split: ", options: { bold: true } }, { text: "only the split changes.", options: { breakLine: true } },
+  body(s, [{ text: "Same Fishr code and data on every split: only the split changes. ", options: { bold: true } }, { text: "Hyperparameters: the paper's on Colored MNIST; on Waterbirds λ and ℓ2 chosen per split on validation worst group.", options: { breakLine: true } },
     { text: "Colored MNIST ", options: { bold: true } }, { text: "at label noise 0.05, 0.10, 0.25 · ", options: {} }, { text: "Waterbirds ", options: { bold: true } }, { text: "worst-group accuracy · 10 seeds each, paired." }],
     X0, 3.95, W, 0.8, { fontSize: 13.5 });
   if (k >= 1) {
@@ -251,7 +251,7 @@ build(2, "2 Idea", (s, k) => {
     body(s, "Fishr-EI works only if it beats EIIL and the error split: paired Wilcoxon over 10 seeds, Holm-corrected p < 0.05.", X0 + 0.2, 5.3, 7.2, 0.75, { fontSize: 14, bold: true });
     body(s, "Holm family fixed before any result: those 2 tests per setting, 6 on Colored MNIST and 2 on Waterbirds. Everything else is exploratory (annex A5).", 8.75, 5.05, XR - 8.95, 1.0, { fontSize: 11.5, color: MID });
   }
-}, SP("Diogo", "0:25") + "Cada divisão responde a uma pergunta: a verdadeira dá o teto, a aleatória o chão, os erros do ERM testam se uma heurística simples chega, o EIIL se a primeira ordem chega, e o Fishr-EI se a segunda ordem ajuda. O Fishr é sempre o mesmo, com os hiperparâmetros do artigo: só muda a divisão. O EIIL foi afinado em validação, nunca no teste. [clique] E a regra estava escrita antes dos resultados: o Fishr-EI tem de bater o EIIL e os erros, com Wilcoxon emparelhado e Holm. Fixámos a família antes de ver números.");
+}, SP("Diogo", "0:25") + "Cada divisão responde a uma pergunta: a verdadeira dá o teto, a aleatória o chão, os erros do ERM testam se uma heurística simples chega, o EIIL se a primeira ordem chega, e o Fishr-EI se a segunda ordem ajuda. O Fishr é sempre o mesmo código: só muda a divisão. No Colored MNIST usamos os hiperparâmetros do artigo; no Waterbirds o λ e o ℓ2 foram escolhidos por divisão na validação, pelo pior grupo. Nada foi afinado no teste. [clique] E a regra estava escrita antes dos resultados: o Fishr-EI tem de bater o EIIL e os erros, com Wilcoxon emparelhado e Holm. Fixámos a família antes de ver números.");
 
 // ====================================================================== ACT 3: verdict
 pres.addSection({ title: "3 Verdict" });
@@ -298,15 +298,15 @@ build(2, "3 Verdict", (s, k) => {
   label(s, "OOD test accuracy (%)", 8.2, 2.05, 4);
   s.addTable(t, { x: 8.2, y: 2.35, w: 4.05, colW: [1.65, 0.8, 0.8, 0.8], rowH: 0.34, fontFace: "Arial" });
   body(s, [{ text: "At 0.05: ", options: { bold: true } }, { text: "+17.1 over EIIL (9/10 seeds, p = 0.035), but not significant against the error split.", options: { breakLine: true } },
-    { text: "At 0.05 and 0.10 every inferred split, ours included, ends below the random one.", options: { bold: true, color: RUST } }],
+    { text: "At 0.05 every inferred split, ours included, ends below the random one (10/10 seeds, Holm p = 0.047). At 0.10 also on average, but not significantly.", options: { bold: true, color: RUST } }],
     8.2, 4.55, 4.05, 1.6, { fontSize: 12.5, paraSpaceAfter: 8 });
-  s.addNotes(SP("Miguel", "0:25") + "No Colored MNIST, a 0.05 o Fishr-EI ganha 17 pontos ao EIIL, o único teste significativo aqui, mas não aos erros do ERM. A 0.25 fica abaixo de ambos. E um aviso que fazemos nós: com pouco ruído todas as divisões inferidas ficam abaixo da aleatória. Ou seja, inferir ambientes pode ser pior do que não inferir.");
+  s.addNotes(SP("Miguel", "0:25") + "No Colored MNIST, a 0.05 o Fishr-EI ganha 17 pontos ao EIIL, o único teste significativo aqui, mas não aos erros do ERM. A 0.25 fica abaixo de ambos. E um aviso que fazemos nós: a 0.05 todas as divisões inferidas ficam abaixo da aleatória, em 10 de 10 seeds. A 0.10 também em média, mas sem significância. Ou seja, inferir ambientes pode ser pior do que não inferir.");
 }
 
 // ====================================================================== ACT 4: why
 pres.addSection({ title: "4 Why" });
 build(2, "4 Why", (s, k) => {
-  frame(s, "15", 3, "Post-hoc only: the trained models are not changed. Colour counterfactual on the whole test set; surrogate tree of depth 2. results/figures/cmnist_xai_table.md");
+  frame(s, "15", 3, "Post-hoc only: the trained models are not changed. Colour counterfactual on the whole test set; surrogate tree of depth 2. results/figures/cmnist_xai_table.md; train accuracy: results/figures/cmnist_table.md");
   title(s, "Did Fishr-EI at least remove the shortcut?");
   label(s, "Test 1 · colour counterfactual", X0, 1.95, 5);
   img(s, F + "digit_red.png", X0, 2.3, 1.15, [224, 224]); arrow(s, X0 + 1.3, 2.88, 0.8); img(s, F + "digit_green.png", X0 + 2.25, 2.3, 1.15, [224, 224]);
@@ -337,7 +337,7 @@ build(2, "4 Why", (s, k) => {
 }
 {
   const s = page("4 Why");
-  frame(s, "17", 3, "Diagnostic: noise 0.05 and 0.25 × 10 seeds × 4 splits, re-run on a second machine (RX 9070 XT); reproduces the main grid. results/cmnist/diag_sweep.csv");
+  frame(s, "17", 3, "Diagnostic: noise 0.05 and 0.25 × 10 seeds × 4 splits, re-run on a second machine (RX 9070 XT); matches the main grid except at noise 0.25 (annex A8). results/cmnist/diag_sweep.csv");
   title(s, "Inside Fishr-EI's groups: the flipped labels");
   lead(s, "We opened the inferred groups and counted the examples whose label was flipped by the noise.");
   img(s, F + "diag_flips.png", X0, 2.45, 7.1, [2024, 968]);
@@ -345,7 +345,7 @@ build(2, "4 Why", (s, k) => {
     { text: "Fishr-EI: ", options: { bold: true, color: RUST } }, { text: "the small group holds the flipped labels: 32% against 0.4% at noise 0.05, 50% against 18% at 0.25.", options: { breakLine: true } },
     { text: "Our explanation: ", options: { bold: true } }, { text: "a flipped label gives the reference ERM a large, unusual gradient, so the variance criterion pulls those examples together." }],
     8.65, 2.55, XR - 8.65, 3.6, { fontSize: 13, paraSpaceAfter: 10 });
-  s.addNotes(SP("Afonso", "0:20") + "Para perceber, abrimos os grupos inferidos e contámos as etiquetas trocadas pelo ruído. Na divisão ideal por cor o ruído é igual nos dois grupos. No Fishr-EI o grupo pequeno concentra as etiquetas trocadas: 32% contra 0.4% a 0.05, metade contra 18% a 0.25. A razão: uma etiqueta trocada dá ao ERM de referência um gradiente grande e diferente, e o critério de variância junta-os. Corremos este diagnóstico noutra máquina e reproduz a grelha principal.");
+  s.addNotes(SP("Afonso", "0:20") + "Para perceber, abrimos os grupos inferidos e contámos as etiquetas trocadas pelo ruído. Na divisão ideal por cor o ruído é igual nos dois grupos. No Fishr-EI o grupo pequeno concentra as etiquetas trocadas: 32% contra 0.4% a 0.05, metade contra 18% a 0.25. A razão: uma etiqueta trocada dá ao ERM de referência um gradiente grande e diferente, e o critério de variância junta-os. Corremos este diagnóstico noutra máquina; bate com a grelha principal exceto a 0.25 (anexo A8).");
 }
 {
   const s = page("4 Why");
@@ -355,9 +355,9 @@ build(2, "4 Why", (s, k) => {
   const cw = 2.45, cg = (W - 4 * cw) / 3;
   chain.forEach(([t, ours], i) => { const x = X0 + i * (cw + cg); box(s, x, 1.95, cw, 1.05, ours ? "ours" : "plain"); body(s, t, x + 0.13, 2.03, cw - 0.26, 0.9, { fontSize: 12.5, bold: true, color: ours ? RUST : INK, valign: "middle" }); if (i < 3) arrow(s, x + cw + 0.04, 2.48, cg - 0.08); });
   img(s, GAP, X0, 3.2, 7.4, [2400, 920]);
-  body(s, [{ text: "Test accuracy follows the shape gap, not purity.", options: { bold: true, breakLine: true } }, { text: "Fishr-EI: gap 0.32 at both noise levels. Ideal colour split: 0.00. The purity we trusted at Checkpoint 2 could not see this." }],
+  body(s, [{ text: "Test accuracy tracks the shape gap more than purity.", options: { bold: true, breakLine: true } }, { text: "Over the 80 diagnostic runs, r = −0.72 with the gap against −0.31 with purity; at noise 0.05, r = −0.95. Fishr-EI: gap 0.32 at both noise levels; ideal colour split: 0.00. At 0.25 the gap explains less, and λ also matters (next slide)." }],
     8.85, 3.35, XR - 8.85, 2.6, { fontSize: 13, paraSpaceAfter: 8 });
-  s.addNotes(SP("Afonso", "0:20") + "A cadeia: as etiquetas trocadas concentram-se num grupo; aí a forma só acerta 50%, no outro 82%; então nenhum preditor se comporta igual nos dois grupos e o Fishr não consegue cumprir a penalização: colapsa. O gráfico mostra que a exatidão segue este gap da forma, não a pureza. Era isto que a pureza do Checkpoint 2 não via.");
+  s.addNotes(SP("Afonso", "0:20") + "A cadeia: as etiquetas trocadas concentram-se num grupo; aí a forma só acerta 50%, no outro 82%; então nenhum preditor se comporta igual nos dois grupos e o Fishr não consegue cumprir a penalização: colapsa. O gráfico mostra que a exatidão acompanha este gap da forma mais do que a pureza: correlação −0.72 contra −0.31 nas 80 runs, −0.95 a 0.05. A 0.25 a relação é mais fraca, e é aí que entra o segundo fator.");
 }
 {
   const s = page("4 Why");
@@ -391,11 +391,11 @@ pres.addSection({ title: "5 Lessons" });
   title(s, "What we learned");
   const L = [["It works when the groups differ only in the spurious feature.", "Waterbirds: worst group 73.1 against 67.9 for EIIL; the pre-registered rule is met.", true],
     ["The variance criterion also groups label noise, and purity hides it.", "Check the shape gap, not purity: how predictive the causal feature is in each inferred group.", false],
-    ["Inferring environments can be worse than not inferring them.", "At low noise every inferred split, EIIL and ours included, lost to a random split. A random baseline belongs in every such study.", false]];
+    ["Inferring environments can be worse than not inferring them.", "At noise 0.05 every inferred split, EIIL and ours included, lost to a random split in 10/10 seeds. A random baseline belongs in every such study.", false]];
   L.forEach(([h, d, ours], i) => { const y = 1.95 + i * 1.45;
     s.addText(`0${i + 1}`, { x: X0, y, w: 0.8, h: 0.6, fontFace: MONO, fontSize: 24, bold: true, color: ours ? RUST : LIGHT, margin: 0, isTextBox: true });
     body(s, h, X0 + 0.95, y, W - 0.95, 0.5, { fontSize: 19, bold: true, color: ours ? RUST : INK }); body(s, d, X0 + 0.95, y + 0.55, W - 0.95, 0.7, { fontSize: 14, color: MID }); });
-  s.addNotes(SP("Afonso", "0:25") + "Três lições. Um: inferir com segunda ordem funciona quando a única diferença entre grupos é o atributo espúrio, como no Waterbirds. Dois: o critério de variância também agrupa o ruído de etiqueta e a pureza esconde isso; a métrica certa é o gap da forma. Três: inferir ambientes pode ser pior do que não inferir: com pouco ruído todas as divisões inferidas perderam para a aleatória, por isso a baseline aleatória tem de estar em qualquer estudo destes.");
+  s.addNotes(SP("Afonso", "0:25") + "Três lições. Um: inferir com segunda ordem funciona quando a única diferença entre grupos é o atributo espúrio, como no Waterbirds. Dois: o critério de variância também agrupa o ruído de etiqueta e a pureza esconde isso; a métrica certa é o gap da forma. Três: inferir ambientes pode ser pior do que não inferir: a 0.05 todas as divisões inferidas perderam para a aleatória em 10 de 10 seeds, por isso a baseline aleatória tem de estar em qualquer estudo destes.");
 }
 {
   const s = page("5 Lessons");
@@ -403,11 +403,11 @@ pres.addSection({ title: "5 Lessons" });
   title(s, "Limits of this study, and what we would do next");
   label(s, "Limits", X0, 1.95, 4);
   body(s, [{ text: "Two datasets, two inferred environments.", options: { bullet: true, breakLine: true } }, { text: "Last-layer gradients of a frozen reference model only.", options: { bullet: true, breakLine: true } },
-    { text: "Fishr's λ kept at the paper's value on every split.", options: { bullet: true, breakLine: true } }, { text: "Failure diagnostic run on Colored MNIST only.", options: { bullet: true } }], X0, 2.3, 5.2, 2.6, { fontSize: 14, paraSpaceAfter: 8 });
+    { text: "Colored MNIST: Fishr's λ kept at the paper's value on every split.", options: { bullet: true, breakLine: true } }, { text: "Failure diagnostic run on Colored MNIST only.", options: { bullet: true } }], X0, 2.3, 5.2, 2.6, { fontSize: 14, paraSpaceAfter: 8 });
   label(s, "Next", 7.05, 1.95, 4, RUST);
   body(s, [{ text: "Remove label noise from the criterion: infer the split within each class.", options: { bullet: true, breakLine: true } }, { text: "Rescale λ to the size of the inferred groups.", options: { bullet: true, breakLine: true } },
     { text: "More than two environments; full DomainBed.", options: { bullet: true } }], 7.05, 2.3, XR - 7.05, 2.6, { fontSize: 14, paraSpaceAfter: 8 });
-  s.addNotes(SP("Diogo", "0:15") + "Limites: dois datasets, dois ambientes, só a última camada, λ fixo e o diagnóstico só no Colored MNIST. A seguir: tirar o ruído de etiqueta do critério, inferindo dentro de cada classe; reescalar o λ ao tamanho dos grupos; mais ambientes e DomainBed.");
+  s.addNotes(SP("Diogo", "0:15") + "Limites: dois datasets, dois ambientes, só a última camada, λ do artigo no Colored MNIST e o diagnóstico só no Colored MNIST. A seguir: tirar o ruído de etiqueta do critério, inferindo dentro de cada classe; reescalar o λ ao tamanho dos grupos; mais ambientes e DomainBed.");
 }
 {
   const s = page("5 Lessons");
@@ -462,12 +462,13 @@ const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}))
   s.addNotes("Anexo A5 (Miguel e Diogo).");
 }
 {
-  const s = annex("A6", "Hyperparameters", "How the inference was tuned", "cmnist/README.md, results/cmnist/inference_hparams.json");
-  body(s, [{ text: "Rule: ", options: { bold: true } }, { text: "validation = 10% of training data, seeds 100 to 102, worst-group validation accuracy. Test data and true environments never enter.", options: { breakLine: true } },
-    { text: "EIIL: ", options: { bold: true } }, { text: "10 000 steps at noise 0.05, 1 000 at 0.10 and 0.25, lr 1e-3.", options: { breakLine: true } },
-    { text: "Fishr-EI: ", options: { bold: true } }, { text: "no inference hyperparameters (alternating ascent, 20 restarts, converges in under 10 steps).", options: { breakLine: true } },
-    { text: "Fishr: ", options: { bold: true } }, { text: "the paper's values on every split (λ ≈ 9×10⁴, warm-up 190 steps, 501 steps)." }], X0, 1.95, W, 3, { fontSize: 15, paraSpaceAfter: 10 });
-  s.addNotes("Anexo A6 (Miguel).");
+  const s = annex("A6", "Hyperparameters", "How the inference was tuned", "results/cmnist/inference_hparams.json, waterbirds/selected_hparams.json, waterbirds/README.md");
+  body(s, [{ text: "Colored MNIST: ", options: { bold: true } }, { text: "validation = 10% of training data, seeds 100 to 102, worst-group validation accuracy. Test data and true environments never enter.", options: { breakLine: true } },
+    { text: "Waterbirds: ", options: { bold: true } }, { text: "official validation set, mean over 10 seeds; per split λ ∈ {10², …, 10⁶}, ℓ2 ∈ {10⁻³, 10⁻², 10⁻¹} (Fishr-EI: λ = 10⁴, ℓ2 = 10⁻²).", options: { breakLine: true } },
+    { text: "EIIL: ", options: { bold: true } }, { text: "Colored MNIST 10 000 steps at noise 0.05, 1 000 at 0.10 and 0.25; Waterbirds 10 000 steps; lr 1e-3.", options: { breakLine: true } },
+    { text: "Fishr-EI: ", options: { bold: true } }, { text: "no inference hyperparameters (alternating ascent, 20 restarts, converges in under 10 steps; n_steps = 100 is only a cap).", options: { breakLine: true } },
+    { text: "Fishr: ", options: { bold: true } }, { text: "Colored MNIST: the paper's values on every split (λ ≈ 9×10⁴, warm-up 190 steps, 501 steps)." }], X0, 1.95, W, 3, { fontSize: 15, paraSpaceAfter: 10 });
+  s.addNotes("Anexo A6 (Miguel). Atenção: o cmnist/README.md ainda descreve uma grelha de afinação do Fishr-EI que já não se aplica.");
 }
 {
   const s = annex("A7", "Code vs paper", "Paper versus code: what changes comparisons", "Checked in the official repositories.");
@@ -482,7 +483,7 @@ const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}))
   const t = [hdr(["Split", "test 0.05", "test 0.25", "shape gap (0.05 / 0.25)", "train < 0.6 (0.05 / 0.25)"]), row(["true", "90.6", "69.8", "0.00 / 0.00", "0 / 0"]), row(["ideal colour split", "89.2", "59.1", "0.00 / 0.00", "0 / 2"]),
     row(["EIIL", "41.2", "61.1", "0.64 / 0.09", "1 / 1"]), row(["Fishr-EI", "57.4", "57.4", "0.32 / 0.32", "10 / 10"], OURS)];
   s.addTable(t, { x: X0, y: 1.95, w: 9.5, colW: [2.3, 1.4, 1.4, 2.2, 2.2], rowH: 0.42, fontFace: "Arial" });
-  body(s, "Second machine, same code: the means match the main grid except Fishr-EI at 0.25 (57.4 here, 52.0 in the main grid). Results slides always use the main grid.", X0, 4.3, 9.5, 0.9, { fontSize: 13 });
+  body(s, "Second machine. Differences from the main grid: Fishr-EI at 0.25 gives 57.4 here against 52.0; EIIL at 0.25 used 10 000 inference steps here against 1 000, so it is a different split; Fishr-EI collapses in 10/10 seeds at 0.05 here against 9/10. Results slides always use the main grid; this sweep only explains the mechanism.", X0, 4.3, 9.5, 1.3, { fontSize: 13 });
   s.addNotes("Anexo A8 (Afonso).");
 }
 
