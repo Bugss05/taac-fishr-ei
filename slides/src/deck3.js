@@ -354,11 +354,11 @@ build(2, "4 Why", (s, k) => {
   img(s, F3 + "mech_top.png", X0, 2.0, 7.7, [2696, 1290]);
   const pts = [["h ≈ squared error", "The last-layer gradient of example i is (p_i − y_i)·z_i. Flipped labels: (p − y)² = 0.42 against 0.018. Correlation of h with (p − y)²: 0.94."],
     ["So it is a soft error split", "Its small group holds 100% of the reference ERM's errors and agrees 90% with the ERM-error split."],
-    ["Only a constant pays nothing", "On the inferred splits the penalty of a shape predictor grows with its confidence (right). λ·penalty: thousands, against 0.4 to 0.6 on the ideal split."]];
+    ["Only a constant pays nothing", "A shape predictor with confidence c pays ½(ρ₁ − ρ₀)²(2c − 1)², ρ = flip rate per group (right). Zero only if ρ₁ = ρ₀ or c = ½. Times λ: about 3,800 here."]];
   pts.forEach(([h, d], i) => { const y = 1.9 + i * 1.38; body(s, h, 9.1, y, XR - 9.1, 0.3, { fontSize: 13, bold: true, color: i === 2 ? RUST : INK }); body(s, d, 9.1, y + 0.34, XR - 9.1, 1.0, { fontSize: 11, color: MID }); });
   box(s, X0, 6.05, W, 0.6, "ours");
   body(s, "Fishr minimises λ·penalty by predicting 0.5 for everything: that is the collapse of slide 16.", X0 + 0.25, 6.1, W - 0.5, 0.5, { fontSize: 15, bold: true, color: RUST, valign: "middle" });
-  s.addNotes(SP("Afonso", "0:25") + "Porque é que o critério encontra as etiquetas trocadas? Na última camada o gradiente de cada exemplo é o erro (p menos y) vezes as features. Ao quadrado, h é dominado pelo erro ao quadrado: correlação 0.94. Uma etiqueta trocada tem erro ao quadrado 0.42, uma limpa 0.018. Por isso o Fishr-EI é, na prática, uma divisão pelos erros do ERM, suave: o grupo pequeno tem 100% dos erros e concorda 90% com a divisão pelos erros. E à direita a consequência: nas divisões inferidas, quanto mais confiante for um preditor de forma, mais paga de penalização. Nos ambientes verdadeiros quase não paga. Com o λ do artigo a penalização vale milhares, contra 0.4 a 0.6 na divisão ideal. A única forma de a anular é prever 0.5 para tudo: é o colapso.");
+  s.addNotes(SP("Afonso", "0:25") + "Porque é que o critério encontra as etiquetas trocadas? Na última camada o gradiente de cada exemplo é o erro (p menos y) vezes as features. Ao quadrado, h é dominado pelo erro ao quadrado: correlação 0.94. Uma etiqueta trocada tem erro ao quadrado 0.42, uma limpa 0.018. Por isso o Fishr-EI é, na prática, uma divisão pelos erros do ERM, suave: o grupo pequeno tem 100% dos erros e concorda 90% com a divisão pelos erros. E à direita a consequência: nas divisões inferidas, quanto mais confiante for um preditor de forma, mais paga de penalização. Nos ambientes verdadeiros quase não paga. Em forma fechada: um preditor de forma com confiança c paga metade de (ρ1 menos ρ0) ao quadrado vezes (2c menos 1) ao quadrado, onde ρ é a taxa de etiquetas trocadas em cada grupo. Só é zero se os dois grupos tiverem o mesmo ruído ou se c for 0.5. Vezes o λ do artigo dá cerca de 3800. A única forma de a anular é prever 0.5 para tudo: é o colapso.");
 }
 {
   const s = page("4 Why");
@@ -405,12 +405,12 @@ pres.addSection({ title: "5 Test" });
   img(s, F3 + "flips_in_small.png", X0, 2.25, 6.0, [1339, 834]);
   body(s, [{ text: "A small group of 20% to 29% of the data holds 92% to 97% of the flipped labels.", options: { bold: true, breakLine: true } },
     { text: "In all 11 noisy settings the flipped labels are more frequent in the small group, 10/10 seeds, p = 0.001.", options: { breakLine: true } },
-    { text: "h follows the squared error on every dataset: r = 0.79 to 0.96.", options: { breakLine: true } },
+    { text: "h follows the squared error on every dataset: r = 0.70 to 0.96 over the 15 settings.", options: { breakLine: true } },
     { text: "EIIL and the error split do the same (64% to 94% of the flips in their small group): it is a property of inferring from the ERM's errors, not only of our criterion.", options: { color: MID } }],
     7.55, 2.0, XR - 7.55, 3.8, { fontSize: 13.5, paraSpaceAfter: 10 });
   box(s, X0, 6.1, W, 0.6, "ours");
   body(s, "The mechanism found on Colored MNIST holds on images, faces, text and domains.", X0 + 0.25, 6.15, W - 0.5, 0.5, { fontSize: 15, bold: true, color: RUST, valign: "middle" });
-  s.addNotes(SP("Miguel", "0:20") + "Segundo teste: o mecanismo é o mesmo? Sim. A 10% de ruído, o grupo pequeno do Fishr-EI tem entre 20 e 29% dos dados mas 92 a 97% das etiquetas trocadas, nos quatro datasets. Nos 11 casos com ruído isto acontece em todas as seeds. O h acompanha o erro ao quadrado em todos os datasets, correlação 0.79 a 0.96. E o EIIL e a divisão pelos erros fazem o mesmo: é um problema de inferir a partir dos erros do ERM, não só do nosso critério.");
+  s.addNotes(SP("Miguel", "0:20") + "Segundo teste: o mecanismo é o mesmo? Sim. A 10% de ruído, o grupo pequeno do Fishr-EI tem entre 20 e 29% dos dados mas 92 a 97% das etiquetas trocadas, nos quatro datasets. Nos 11 casos com ruído isto acontece em todas as seeds. O h acompanha o erro ao quadrado em todos os datasets, correlação 0.70 a 0.96. E o EIIL e a divisão pelos erros fazem o mesmo: é um problema de inferir a partir dos erros do ERM, não só do nosso critério.");
 }
 {
   const s = page("5 Test");
