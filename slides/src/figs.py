@@ -1,7 +1,8 @@
+from pathlib import Path
 import pandas as pd, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from scipy import stats
-OUT="/home/claude/deck/fig/"
+OUT = str(Path(__file__).resolve().parents[1] / "figures") + "/"
 INK="#3F3F3F"; RUST="#BE5634"
 COL={"true":"#222222","random":"#A9A9A9","erm_errors":"#6B6B6B","eiil":"#3F3F3F","fishr_ei":RUST,
      "erm":"#A9A9A9","erm_control":"#C9C9C9"}

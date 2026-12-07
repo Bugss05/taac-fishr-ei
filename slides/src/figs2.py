@@ -1,9 +1,10 @@
+from pathlib import Path
 """Figures for the reworked final deck. Run from the repo root (taac-fishr-ei)."""
 import struct, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from PIL import Image
 
-OUT = "/home/claude/deck/fig/"
+OUT = str(Path(__file__).resolve().parents[1] / "figures") + "/"
 INK, RUST, MID, LIGHT, DARK = "#3F3F3F", "#BE5634", "#6B6B6B", "#A9A9A9", "#222222"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 13, "axes.edgecolor": INK, "axes.labelcolor": INK,
                      "xtick.color": INK, "ytick.color": INK})
@@ -64,7 +65,7 @@ ax.set_ylabel("OOD test accuracy (%)"); clean(ax)
 fig.tight_layout(); fig.savefig(OUT + "eiil_low_noise.png", dpi=220); plt.close(fig)
 
 # ---------------------------------------------------------------- diagnostic: flipped labels per group, and train accuracy per seed
-dg = pd.read_csv("/home/claude/diag/results/cmnist/diag_sweep.csv")
+dg = pd.read_csv(Path(__file__).resolve().parents[2] / "results" / "cmnist" / "diag_sweep.csv")
 fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.4), sharey=True)
 for ax, nz in zip(axes, [0.05, 0.25]):
     sub = dg[dg.noise == nz].groupby("split")[["label_flip_g1", "label_flip_g0"]].mean()
