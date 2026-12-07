@@ -1,0 +1,154 @@
+{
+  "0": {
+    "eiil": {
+      "infer": "steps=10000,lr=0.001",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7164254247954689,
+      "n_seeds": 10
+    },
+    "erm": {
+      "infer": "",
+      "setting": "l2=0.01",
+      "val_mean": 0.8492762743864064,
+      "n_seeds": 10
+    },
+    "erm_errors": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7387665198237886,
+      "n_seeds": 10
+    },
+    "fishr_ei": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.7887350534927627,
+      "n_seeds": 10
+    },
+    "random": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8443045940843298,
+      "n_seeds": 10
+    },
+    "true": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8398993077407175,
+      "n_seeds": 10
+    }
+  },
+  "1": {
+    "eiil": {
+      "infer": "steps=10000,lr=0.001",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7252452583387835,
+      "n_seeds": 10
+    },
+    "erm": {
+      "infer": "",
+      "setting": "l2=0.01",
+      "val_mean": 0.8485284499672989,
+      "n_seeds": 10
+    },
+    "erm_errors": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7510791366906475,
+      "n_seeds": 10
+    },
+    "fishr_ei": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.797841726618705,
+      "n_seeds": 10
+    },
+    "random": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8413342053629822,
+      "n_seeds": 10
+    },
+    "true": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8386527141922825,
+      "n_seeds": 10
+    }
+  },
+  "2": {
+    "eiil": {
+      "infer": "steps=10000,lr=0.001",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.6983774038461539,
+      "n_seeds": 10
+    },
+    "erm": {
+      "infer": "",
+      "setting": "l2=0.01",
+      "val_mean": 0.8218149038461539,
+      "n_seeds": 10
+    },
+    "erm_errors": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7204326923076924,
+      "n_seeds": 10
+    },
+    "fishr_ei": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.7652043269230769,
+      "n_seeds": 10
+    },
+    "random": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.816045673076923,
+      "n_seeds": 10
+    },
+    "true": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8122596153846153,
+      "n_seeds": 10
+    }
+  },
+  "3": {
+    "eiil": {
+      "infer": "steps=10000,lr=0.001",
+      "setting": "lambda=1000,l2=0.001",
+      "val_mean": 0.7768976897689769,
+      "n_seeds": 10
+    },
+    "erm": {
+      "infer": "",
+      "setting": "l2=0.1",
+      "val_mean": 0.8901815181518152,
+      "n_seeds": 10
+    },
+    "erm_errors": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.7820957095709571,
+      "n_seeds": 10
+    },
+    "fishr_ei": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.01",
+      "val_mean": 0.8129537953795379,
+      "n_seeds": 10
+    },
+    "random": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.1",
+      "val_mean": 0.88506600660066,
+      "n_seeds": 10
+    },
+    "true": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.1",
+      "val_mean": 0.8866336633663365,
+      "n_seeds": 10
+    }
+  }
+}

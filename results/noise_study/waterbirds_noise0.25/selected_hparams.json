@@ -1,0 +1,40 @@
+{
+  "None": {
+    "eiil": {
+      "infer": "steps=10000,lr=0.001",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.4886555863609267,
+      "n_seeds": 10
+    },
+    "erm": {
+      "infer": "",
+      "setting": "l2=0.001",
+      "val_mean": 0.58456710445642,
+      "n_seeds": 10
+    },
+    "erm_errors": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.5165159316392092,
+      "n_seeds": 10
+    },
+    "fishr_ei": {
+      "infer": "",
+      "setting": "lambda=100,l2=0.001",
+      "val_mean": 0.5081897023209796,
+      "n_seeds": 10
+    },
+    "random": {
+      "infer": "",
+      "setting": "lambda=100000,l2=0.001",
+      "val_mean": 0.572319210042273,
+      "n_seeds": 10
+    },
+    "true": {
+      "infer": "",
+      "setting": "lambda=10000,l2=0.1",
+      "val_mean": 0.5545274129529834,
+      "n_seeds": 10
+    }
+  }
+}
