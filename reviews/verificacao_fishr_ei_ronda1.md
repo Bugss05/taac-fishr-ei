@@ -1,7 +1,7 @@
 # Verificação independente do Fishr-EI, ronda 1 (5 dez 2026)
 
 Material verificado: `shared/fishr_ei.py`, `theory/toy/lin.py`, `tests/test_fishr_ei.py`, contra
-`/home/claude/spec/fishr_ei_spec.md`, e a compatibilidade com `cmnist/splits.py`,
+a especificação do método, e a compatibilidade com `cmnist/splits.py`,
 `cmnist/select_inference.py`, `cmnist/reference.py`, `cmnist/common.py`. Nada disso foi alterado.
 Testes do verificador: `tests/verifier/test_verifier.py`. Referência: repo oficial do EIIL
 (`opt_env/utils/opt_utils.py`, `split_data_opt`).

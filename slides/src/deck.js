@@ -1,9 +1,12 @@
-// TAAC final deck v3: v2 plus the label-noise study on four datasets, the gradient mechanism and expanded XAI. Build: node deck3.js
+// TAAC final deck. Build: node slides/src/deck.js (needs pptxgenjs).
 const pptxgen = require("pptxgenjs");
-const { applyTheme } = require("/root/.claude/skills/synced/33407153-2008-480d-a954-540ba26d47fd_c3971419-217e-4ec6-8760-554e063f8a53/pptx/scripts/apply_theme.js");
-const F = "/home/claude/deck/fig/", CP2 = "/home/claude/deck/cp2/";
-const GAP = "/home/claude/diag/results/figures/cmnist_acc_vs_shape_gap.png";
-const F3 = __dirname + "/../figures/";
+const path = require("path");
+let applyTheme = async () => {};   // optional: writes the theme colours into the file
+try { ({ applyTheme } = require("./apply_theme.js")); } catch (e) { /* not available: PowerPoint keeps the default theme colours */ }
+const FIG = path.join(__dirname, "..", "figures") + path.sep;
+const F = FIG, CP2 = FIG;
+const GAP = FIG + "cmnist_acc_vs_shape_gap.png";
+const F3 = FIG;
 const THEME = { name: "Graphite Ledger", headFontFace: "Arial", bodyFontFace: "Arial",
   colors: { dk1: "3F3F3F", lt1: "FFFFFF", dk2: "222222", lt2: "F7F7F7", accent1: "BE5634", accent2: "6B6B6B", accent3: "A9A9A9",
     accent4: "222222", accent5: "E3E3E3", accent6: "688C62", hlink: "BE5634", folHlink: "6B6B6B" } };
@@ -201,19 +204,17 @@ build(1, "2 Idea", (s, k) => {
 
 {
   const s = page("2 Idea");
-  frame(s, "09", 1, "Derivations and proofs: annex A3. Implementation: shared/fishr_ei.py, checked by brute force (global optimum in 239/240 small cases).");
+  frame(s, "09", 1, "Implementation: shared/fishr_ei.py, checked by brute force (global optimum in 239/240 small cases).");
   title(s, "Fishr-EI: the inference criterion");
   img(s, F + "eq_a3_0.png", X0, 1.95, 4.4, [1222, 161]);
-  img(s, F + "eq_a3_1.png", X0, 2.65, 4.7, [1304, 161]);
-  body(s, "q* = argmax over q ∈ {0,1}ᴺ of ‖D(q)‖²", X0, 3.4, 5.4, 0.4, { fontSize: 15, bold: true });
-  body(s, "h_i: squared, centred last-layer gradient of example i under the frozen reference ERM. D(q): gap in mean h between the two groups.", X0, 3.85, 5.4, 0.9, { fontSize: 12.5, color: MID });
+  body(s, "D(q) = gap in mean h between the two groups", X0, 2.75, 5.6, 0.4, { fontSize: 15 });
+  body(s, "q* = argmax over splits q of ‖D(q)‖²", X0, 3.25, 5.6, 0.4, { fontSize: 15, bold: true });
+  body(s, "h_i: squared, centred last-layer gradient of example i under the frozen reference ERM.", X0, 3.8, 5.4, 0.7, { fontSize: 12.5, color: MID });
   const props = [["No balance term", "Everything in one group gives D = 0, the worst value."], ["A hard 0/1 split", "‖D(q)‖² is convex in q, so the optimum is at a vertex."], ["No inference hyperparameters", "Alternating ascent, 20 restarts, < 10 steps, monotone."]];
   props.forEach(([h, d], i) => { const y = 1.95 + i * 0.95; box(s, 7.1, y, XR - 7.1, 0.86, "faint"); body(s, h, 7.28, y + 0.08, 4.8, 0.3, { fontSize: 13.5, bold: true }); body(s, d, 7.28, y + 0.4, 4.8, 0.4, { fontSize: 12, color: MID }); });
-  box(s, X0, 4.85, W, 1.25, "soft");
-  label(s, "What the criterion also sees", X0 + 0.2, 4.95, 6);
-  img(s, F + "eq_decomp.png", X0 + 0.2, 5.3, 5.6, [1897, 192]);
-  body(s, "A group's mean h is its gradient variance plus the squared shift of its mean gradient. The shift enters only when the groups differ in size.", 7.1, 5.2, XR - 7.3, 0.8, { fontSize: 12, italic: true });
-  s.addNotes(SP("Afonso", "0:18") + "O critério: h_i é o gradiente centrado ao quadrado de cada exemplo; D(q) é a diferença de h médio entre os grupos; maximizamos a norma. Três propriedades: pôr tudo num grupo dá zero, por isso não há termo de equilíbrio; é convexo, por isso a divisão sai 0/1; e não tem hiperparâmetros. Limitação que dizemos nós: além da variância, o critério vê o desvio da média quando os grupos têm tamanhos diferentes.");
+  box(s, X0, 4.85, W, 1.1, "soft");
+  body(s, "In words: split the training set into the two groups whose per-example gradients spread most differently. That is exactly what Fishr's penalty measures.", X0 + 0.25, 4.95, W - 0.5, 0.9, { fontSize: 15, valign: "middle" });
+  s.addNotes(SP("Afonso", "0:18") + "O critério: h_i é o gradiente centrado ao quadrado de cada exemplo; D(q) é a diferença de h médio entre os grupos; maximizamos a norma. Três propriedades: pôr tudo num grupo dá zero, por isso não há termo de equilíbrio; é convexo, por isso a divisão sai 0/1; e não tem hiperparâmetros.");
 }
 {
   const s = page("2 Idea");
@@ -231,7 +232,7 @@ build(1, "2 Idea", (s, k) => {
   s.addNotes(SP("Afonso", "0:10") + "No Checkpoint 2 testámos o critério num exemplo linear: o Fishr-EI recuperava os grupos de cor com pureza 0.93 a 0.94. A hipótese era: se recupera os grupos, o Fishr treinado neles aproxima-se do teto. Guardem a palavra pureza: vamos ver que era a métrica errada.");
 }
 build(1, "2 Idea", (s, k) => {
-  frame(s, "11", 1, "Nothing is tuned on test data. EIIL's inference: held-out training data on Colored MNIST, the validation set on Waterbirds. Fishr-EI has nothing to tune. Annex A6.");
+  frame(s, "11", 1, "Nothing is tuned on test data. EIIL's inference: held-out training data on Colored MNIST, the validation set on Waterbirds. Fishr-EI has nothing to tune. Annex A4.");
   title(s, "Design: each split answers one question");
   const sp = [["true", "ceiling", "How good can it get?", false], ["random", "floor", "What do we get with no information?", false], ["ERM errors", "JTT-style heuristic", "Is a simple heuristic enough?", false],
     ["EIIL", "direct competitor", "Is first order enough?", false], ["Fishr-EI", "ours", "Does second order help?", true]];
@@ -249,7 +250,7 @@ build(1, "2 Idea", (s, k) => {
     box(s, X0, 4.9, W, 1.2, "ours");
     label(s, "Pre-registered at Checkpoint 2", X0 + 0.2, 5.0, 5, RUST);
     body(s, "Fishr-EI works only if it beats EIIL and the error split: paired Wilcoxon over 10 seeds, Holm-corrected p < 0.05.", X0 + 0.2, 5.3, 7.2, 0.75, { fontSize: 14, bold: true });
-    body(s, "Holm family fixed before any result: those 2 tests per setting, 6 on Colored MNIST and 2 on Waterbirds. Everything else is exploratory (annex A5).", 8.75, 5.05, XR - 8.95, 1.0, { fontSize: 11.5, color: MID });
+    body(s, "Holm family fixed before any result: those 2 tests per setting, 6 on Colored MNIST and 2 on Waterbirds. Everything else is exploratory (annex A3).", 8.75, 5.05, XR - 8.95, 1.0, { fontSize: 11.5, color: MID });
   }
 }, SP("Afonso", "0:18") + "Cada divisão responde a uma pergunta: a verdadeira dá o teto, a aleatória o chão, os erros do ERM testam se uma heurística simples chega, o EIIL se a primeira ordem chega, e o Fishr-EI se a segunda ordem ajuda. O Fishr é sempre o mesmo código: só muda a divisão. No Colored MNIST usamos os hiperparâmetros do artigo; no Waterbirds o λ e o ℓ2 foram escolhidos por divisão na validação, pelo pior grupo. Nada foi afinado no teste. E a regra estava escrita antes dos resultados: o Fishr-EI tem de bater o EIIL e os erros, com Wilcoxon emparelhado e Holm. Fixámos a família antes de ver números.");
 
@@ -283,10 +284,10 @@ build(2, "3 Verdict", (s, k) => {
   label(s, "Inferred splits", 8.4, 2.05, 3.8);
   const t = [hdr(["", "purity", "worst group"]), row(["ERM errors", "0.951", "66.6"]), row(["EIIL", "0.926", "67.9"]), row(["Fishr-EI", "0.899", "73.1"], OURS)];
   s.addTable(t, { x: 8.4, y: 2.35, w: 3.85, colW: [1.55, 1.0, 1.3], rowH: 0.38, fontFace: "Arial" });
-  body(s, "+5.2 over EIIL and +6.5 over the error split, 9/10 seeds each, Holm p = 0.008. It is even above the true environments on average (not significant, annex A5).", 8.4, 4.05, 3.85, 1.2, { fontSize: 13 });
+  body(s, "+5.2 over EIIL and +6.5 over the error split, 9/10 seeds each, Holm p = 0.008. It is even above the true environments on average (not significant, annex A3).", 8.4, 4.05, 3.85, 1.2, { fontSize: 13 });
   box(s, 8.4, 5.3, 3.85, 0.85, "ours");
   body(s, "Lowest purity, best worst group: purity does not predict the result.", 8.55, 5.38, 3.6, 0.7, { fontSize: 12.5, bold: true, color: RUST, valign: "middle" });
-  s.addNotes(SP("Afonso", "0:18") + "No Waterbirds o Fishr-EI tem 73.1% no pior grupo, mais 5.2 que o EIIL e mais 6.5 que os erros. Em média passa até os ambientes verdadeiros, mas não lemos isso como bater o teto: a diferença verdadeira menos aleatória é só 2.9 pontos e os 'verdadeiros' são uma regra nossa (anexo A5). Primeiro sinal de que a pureza engana: o Fishr-EI tem a pureza mais baixa das três divisões e o melhor resultado.");
+  s.addNotes(SP("Afonso", "0:18") + "No Waterbirds o Fishr-EI tem 73.1% no pior grupo, mais 5.2 que o EIIL e mais 6.5 que os erros. Em média passa até os ambientes verdadeiros, mas não lemos isso como bater o teto: a diferença verdadeira menos aleatória é só 2.9 pontos e os 'verdadeiros' são uma regra nossa (anexo A3). Primeiro sinal de que a pureza engana: o Fishr-EI tem a pureza mais baixa das três divisões e o melhor resultado.");
 }
 {
   const s = page("3 Verdict");
@@ -337,7 +338,7 @@ build(2, "4 Why", (s, k) => {
 }
 {
   const s = page("4 Why");
-  frame(s, "17", 3, "Diagnostic: noise 0.05 and 0.25 × 10 seeds × 4 splits, re-run on a second machine (RX 9070 XT); matches the main grid except at noise 0.25 (annex A8). results/cmnist/diag_sweep.csv");
+  frame(s, "17", 3, "Diagnostic: noise 0.05 and 0.25 × 10 seeds × 4 splits, re-run on a second machine (RX 9070 XT); matches the main grid except at noise 0.25 (annex A5). results/cmnist/diag_sweep.csv");
   title(s, "Inside Fishr-EI's groups: the flipped labels");
   lead(s, "We opened the inferred groups and counted the examples whose label was flipped by the noise.");
   img(s, F + "diag_flips.png", X0, 2.45, 7.1, [2024, 968]);
@@ -345,11 +346,25 @@ build(2, "4 Why", (s, k) => {
     { text: "Fishr-EI: ", options: { bold: true, color: RUST } }, { text: "the small group holds the flipped labels: 32% against 0.4% at noise 0.05, 50% against 18% at 0.25.", options: { breakLine: true } },
     { text: "Our explanation: ", options: { bold: true } }, { text: "a flipped label gives the reference ERM a large, unusual gradient, so the variance criterion pulls those examples together." }],
     8.65, 2.55, XR - 8.65, 3.6, { fontSize: 13, paraSpaceAfter: 10 });
-  s.addNotes(SP("Miguel", "0:18") + "Para perceber, abrimos os grupos inferidos e contámos as etiquetas trocadas pelo ruído. Na divisão ideal por cor o ruído é igual nos dois grupos. No Fishr-EI o grupo pequeno concentra as etiquetas trocadas: 32% contra 0.4% a 0.05, metade contra 18% a 0.25. A razão: uma etiqueta trocada dá ao ERM de referência um gradiente grande e diferente, e o critério de variância junta-os. Corremos este diagnóstico noutra máquina; bate com a grelha principal exceto a 0.25 (anexo A8).");
+  s.addNotes(SP("Miguel", "0:18") + "Para perceber, abrimos os grupos inferidos e contámos as etiquetas trocadas pelo ruído. Na divisão ideal por cor o ruído é igual nos dois grupos. No Fishr-EI o grupo pequeno concentra as etiquetas trocadas: 32% contra 0.4% a 0.05, metade contra 18% a 0.25. A razão: uma etiqueta trocada dá ao ERM de referência um gradiente grande e diferente, e o critério de variância junta-os. Corremos este diagnóstico noutra máquina; bate com a grelha principal exceto a 0.25 (anexo A5).");
 }
 {
   const s = page("4 Why");
-  frame(s, "18", 3, "Colored MNIST, noise 0.05, one seed, reference ERM of the main grid. Closed-form last-layer gradients; penalty of a shape-only predictor in the bias coordinate. Code: notebook section 9.");
+  frame(s, "18", 3, "Colored MNIST, label noise 0.05, seed 0: training digits drawn from each part of Fishr-EI's split (results/samples/). Counts over all 50 000 training digits.");
+  title(s, "What the small group really contains");
+  img(s, F3 + "cmnist_inside_split_slide.png", X0, 1.85, 5.75, [1303, 935]);
+  const t = [hdr(["", "small group", "large group"]), row(["share of the data", "14.7%", "85.3%"]), row(["flipped labels", "31.8%", "0.4%"], OURS), row(["colour ≠ label", "63.6%", "6.8%"])];
+  s.addTable(t, { x: 7.35, y: 1.95, w: XR - 7.35, colW: [2.1, 1.4, 1.4], rowH: 0.36, fontFace: "Arial" });
+  body(s, [{ text: "Row 1 (✗ = flipped label): ", options: { bold: true, color: RUST } }, { text: "the reference ERM gets these badly wrong, so they form the small group.", options: { breakLine: true } },
+    { text: "Row 3: ", options: { bold: true } }, { text: "colour contradicts the label, exactly what an ideal split should isolate, yet left in the large group.", options: { breakLine: true } },
+    { text: "Row 4: ", options: { bold: true } }, { text: "ordinary digits pulled in only because they are hard." }], 7.35, 3.65, XR - 7.35, 2.2, { fontSize: 13, paraSpaceAfter: 8 });
+  box(s, 7.35, 5.6, XR - 7.35, 0.6, "ours");
+  body(s, "The split separates errors, not colours.", 7.5, 5.65, XR - 7.65, 0.5, { fontSize: 14.5, bold: true, color: RUST, valign: "middle" });
+  s.addNotes(SP("Miguel", "0:15") + "Para ver isto com os nossos olhos, tirámos amostras de cada parte da divisão. Primeira linha: dígitos com a etiqueta trocada, que o modelo de referência erra muito; vão parar ao grupo pequeno. Terceira linha: dígitos cuja cor contradiz a etiqueta, exatamente os que uma divisão ideal devia separar, e ficaram no grupo grande. Quarta linha: dígitos normais, mas difíceis. A divisão separa os erros do ERM, não os grupos de cor.");
+}
+{
+  const s = page("4 Why");
+  frame(s, "19", 3, "Colored MNIST, noise 0.05, one seed, reference ERM of the main grid. Closed-form last-layer gradients; penalty of a shape-only predictor in the bias coordinate. Code: notebook section 9.");
   title(s, "Why the criterion finds them: h is the squared error");
   img(s, F3 + "mech_top.png", X0, 2.0, 7.7, [2696, 1290]);
   const pts = [["h ≈ squared error", "The last-layer gradient of example i is (p_i − y_i)·z_i. Flipped labels: (p − y)² = 0.42 against 0.018. Correlation of h with (p − y)²: 0.94."],
@@ -362,19 +377,19 @@ build(2, "4 Why", (s, k) => {
 }
 {
   const s = page("4 Why");
-  frame(s, "19", 3, "Shape gap = difference between the two groups in how often shape gives the label. results/cmnist/diag_sweep.csv, annex A8.");
+  frame(s, "20", 3, "Shape gap = difference between the two groups in how often shape gives the label. results/cmnist/diag_sweep.csv, annex A5.");
   title(s, "Why that breaks Fishr");
   const chain = [["Flipped labels concentrate in one group", false], ["At noise 0.25, shape is right 50% of the time there and 82% in the other", false], ["No predictor behaves the same in both groups", false], ["Fishr's penalty cannot be met: it collapses", true]];
   const cw = 2.45, cg = (W - 4 * cw) / 3;
   chain.forEach(([t, ours], i) => { const x = X0 + i * (cw + cg); box(s, x, 1.95, cw, 1.05, ours ? "ours" : "plain"); body(s, t, x + 0.13, 2.03, cw - 0.26, 0.9, { fontSize: 12.5, bold: true, color: ours ? RUST : INK, valign: "middle" }); if (i < 3) arrow(s, x + cw + 0.04, 2.48, cg - 0.08); });
   img(s, GAP, X0, 3.2, 7.4, [2400, 920]);
-  body(s, [{ text: "Test accuracy tracks the shape gap more than purity.", options: { bold: true, breakLine: true } }, { text: "Over the 80 diagnostic runs, r = −0.72 with the gap against −0.31 with purity; at noise 0.05, r = −0.95. Fishr-EI: gap 0.32 at both noise levels; ideal colour split: 0.00. At 0.25 the gap explains less, and λ also matters (annex A9)." }],
+  body(s, [{ text: "Test accuracy tracks the shape gap more than purity.", options: { bold: true, breakLine: true } }, { text: "Over the 80 diagnostic runs, r = −0.72 with the gap against −0.31 with purity; at noise 0.05, r = −0.95. Fishr-EI: gap 0.32 at both noise levels; ideal colour split: 0.00. At 0.25 the gap explains less, and λ also matters (annex A6)." }],
     8.85, 3.35, XR - 8.85, 2.6, { fontSize: 13, paraSpaceAfter: 8 });
-  s.addNotes(SP("Afonso", "0:15") + "A cadeia: as etiquetas trocadas concentram-se num grupo; aí a forma só acerta 50%, no outro 82%; então nenhum preditor se comporta igual nos dois grupos e o Fishr não consegue cumprir a penalização: colapsa. O gráfico mostra que a exatidão acompanha este gap da forma mais do que a pureza: correlação −0.72 contra −0.31 nas 80 runs, −0.95 a 0.05. A 0.25 a relação é mais fraca e há um segundo fator, o λ, que está no anexo A9.");
+  s.addNotes(SP("Afonso", "0:15") + "A cadeia: as etiquetas trocadas concentram-se num grupo; aí a forma só acerta 50%, no outro 82%; então nenhum preditor se comporta igual nos dois grupos e o Fishr não consegue cumprir a penalização: colapsa. O gráfico mostra que a exatidão acompanha este gap da forma mais do que a pureza: correlação −0.72 contra −0.31 nas 80 runs, −0.95 a 0.05. A 0.25 a relação é mais fraca e há um segundo fator, o λ, que está no anexo A6.");
 }
 {
   const s = page("4 Why");
-  frame(s, "20", 3, "results/controls/waterbirds_lambda0_effect.csv (worst group, 10 seeds, Holm within the control family); minority shares: results/noise_study/waterbirds_noise0.00/diagnostics.csv");
+  frame(s, "21", 3, "results/controls/waterbirds_lambda0_effect.csv (worst group, 10 seeds, Holm within the control family); minority shares: results/noise_study/waterbirds_noise0.00/diagnostics.csv");
   title(s, "Why it works on Waterbirds");
   const pts = [["No label noise", "There are no flipped labels for the criterion to group.", false],
     ["The ERM's errors come from the shortcut", "Its small group is 24.8% minority examples (landbird on water, waterbird on land), against 2.8% in the large group: 9× enriched.", true],
@@ -389,17 +404,17 @@ build(2, "4 Why", (s, k) => {
 pres.addSection({ title: "5 Test" });
 {
   const s = page("5 Test");
-  frame(s, "21", 4, "results/noise_study/T1_table.csv: mean of 10 seeds, 95% CI. λ and ℓ2 chosen per split on clean validation. Frozen features: ResNet-50 (images), DistilBERT (text). VLCS not run: its download was blocked.");
+  frame(s, "22", 4, "results/noise_study/T1_table.csv: mean of 10 seeds, 95% CI. λ and ℓ2 chosen per split on clean validation. Frozen features: ResNet-50 (images), DistilBERT (text). VLCS not run: its download was blocked.");
   title(s, "Test 1: 5% flipped labels are enough to break it");
   lead(s, "Same code and the same five splits on Waterbirds, CelebA, CivilComments (worst group) and PACS (held-out domain). We flipped 0% to 25% of the training labels; validation and test stay clean. 10 seeds per setting, 15 settings.", { h: 0.65, size: 14 });
   img(s, F3 + "noise_metric.png", X0, 2.6, 10.6, [2789, 974]);
-  body(s, [{ text: "Waterbirds: ", options: { bold: true } }, { text: "72.3 without noise, the best split; 50.8 with 5% noise, the worst. ", options: {} }, { text: "Pre-registered rule met in 2 of 15 settings: ", options: { bold: true, color: RUST } }, { text: "Waterbirds without noise and PACS at 10% (annex A10).", options: { color: RUST } }],
+  body(s, [{ text: "Waterbirds: ", options: { bold: true } }, { text: "72.3 without noise, the best split; 50.8 with 5% noise, the worst. ", options: {} }, { text: "Pre-registered rule met in 2 of 15 settings: ", options: { bold: true, color: RUST } }, { text: "Waterbirds without noise and PACS at 10% (annex A7).", options: { color: RUST } }],
     X0, 6.38, W, 0.55, { fontSize: 13.5 });
   s.addNotes(SP("Miguel", "0:25") + "Se a explicação está certa, juntar ruído de etiqueta deve estragar o Fishr-EI onde ele funcionava. Corremos o mesmo código e as mesmas cinco divisões em mais quatro datasets: Waterbirds, CelebA e CivilComments pelo pior grupo, PACS pelo domínio deixado de fora. Trocámos 0 a 25% das etiquetas de treino; validação e teste ficam limpos. A linha laranja é o Fishr-EI. No Waterbirds passa de melhor divisão, 72.3, a pior, 50.8, com apenas 5% de ruído. A regra pré-registada só se cumpre em 2 de 15 casos. E reparem: no CelebA e no CivilComments falha mesmo sem ruído. Já lá vamos.");
 }
 {
   const s = page("5 Test");
-  frame(s, "22", 4, "results/noise_study/H2_mechanism.csv, diagnostics.csv: one-sided paired Wilcoxon over 10 seeds (smallest possible p = 0.001). Correlation of h with the squared residual: mechanism.npz.");
+  frame(s, "23", 4, "results/noise_study/H2_mechanism.csv, diagnostics.csv: one-sided paired Wilcoxon over 10 seeds (smallest possible p = 0.001). Correlation of h with the squared residual: mechanism.npz.");
   title(s, "Test 2: the same mechanism on every dataset");
   label(s, "Fishr-EI split · label noise 0.10", X0, 1.95, 6);
   img(s, F3 + "flips_in_small.png", X0, 2.25, 6.0, [1339, 834]);
@@ -414,7 +429,7 @@ pres.addSection({ title: "5 Test" });
 }
 {
   const s = page("5 Test");
-  frame(s, "23", 4, "No injected noise. Enrichment: minority share in the small group / in the large group (diagnostics.csv). XAI: depth-2 tree on (spurious attribute, label) fitted to the final model's test predictions (X_xai.csv). Spearman: H3_points.csv.");
+  frame(s, "24", 4, "No injected noise. Enrichment: minority share in the small group / in the large group (diagnostics.csv). XAI: depth-2 tree on (spurious attribute, label) fitted to the final model's test predictions (X_xai.csv). Spearman: H3_points.csv.");
   title(s, "Test 3: two datasets fail even without noise");
   img(s, F3 + "enrichment_vs_gain.png", X0, 1.95, 5.5, [1339, 855]);
   body(s, "The small group still holds 99.6% to 100% of the ERM's errors, but here they are hard examples, not minority ones: 1.5× and 1.2× enriched, against 9× on Waterbirds.", X0, 5.55, 5.5, 0.9, { fontSize: 12.5 });
@@ -423,7 +438,7 @@ pres.addSection({ title: "5 Test" });
   s.addTable(t, { x: 7.15, y: 2.25, w: 5.1, colW: [1.5, 1.3, 1.1, 1.2], rowH: 0.34, fontFace: "Arial" });
   body(s, "Spurious attribute: gender (CelebA), identity mention (CivilComments), background (Waterbirds). On CelebA, Fishr on the Fishr-EI split decides by gender first in 8/10 seeds; on the true environments, never.", 7.15, 4.45, 5.1, 1.2, { fontSize: 12 });
   box(s, 7.15, 5.7, 5.1, 0.95, "ours");
-  body(s, "Label noise is enough to break it, but not the only cause: advantage over random does not track the noise gap (ρ = −0.02, annex A11).", 7.3, 5.75, 4.85, 0.85, { fontSize: 12.5, bold: true, color: RUST, valign: "middle" });
+  body(s, "Label noise is enough to break it, but not the only cause: advantage over random does not track the noise gap (ρ = −0.02, annex A8).", 7.3, 5.75, 4.85, 0.85, { fontSize: 12.5, bold: true, color: RUST, valign: "middle" });
   s.addNotes(SP("Miguel", "0:25") + "Então porque falha no CelebA e no CivilComments sem ruído? O grupo pequeno continua a ter todos os erros do ERM, mas aqui os erros não são os exemplos minoritários: são exemplos difíceis. O grupo pequeno tem só 1.5 e 1.2 vezes mais minoritários, contra 9 vezes no Waterbirds. O gráfico mostra uma seed por ponto: só o Waterbirds ganha à divisão aleatória. O XAI confirma: ajustamos uma árvore de profundidade 2 às predições finais. No CelebA, o modelo treinado na divisão do Fishr-EI decide primeiro pelo género em 8 de 10 seeds; com os ambientes verdadeiros, nunca. Conclusão honesta: o ruído basta para estragar, mas não é a única causa. A vantagem sobre a aleatória não acompanha a quantidade de ruído no grupo pequeno.");
 }
 
@@ -431,7 +446,7 @@ pres.addSection({ title: "5 Test" });
 pres.addSection({ title: "6 Lessons" });
 {
   const s = page("6 Lessons");
-  frame(s, "24", 5, null);
+  frame(s, "25", 5, null);
   title(s, "What we learned");
   const L = [["Fishr-EI is a soft split by the reference ERM's errors.", "It helps only when those errors come from the shortcut: Waterbirds, worst group 73.1 against 67.9 for EIIL, rule met.", true],
     ["It also groups flipped labels and hard examples, and purity hides it.", "5% noise breaks it on Waterbirds; 92% to 97% of the flips land in one group on four datasets. Check the causal feature per group (shape gap) and minority enrichment, not purity.", false],
@@ -443,7 +458,7 @@ pres.addSection({ title: "6 Lessons" });
 }
 {
   const s = page("6 Lessons");
-  frame(s, "25", 5, null);
+  frame(s, "26", 5, null);
   title(s, "Limits of this study, and what we would do next");
   label(s, "Limits", X0, 1.95, 4);
   body(s, [{ text: "Two inferred environments; last layer of a frozen model only.", options: { bullet: true, breakLine: true } }, { text: "Colored MNIST: Fishr's λ kept at the paper's value on every split.", options: { bullet: true, breakLine: true } },
@@ -455,7 +470,7 @@ pres.addSection({ title: "6 Lessons" });
 }
 {
   const s = page("6 Lessons");
-  frame(s, "26", 5, null);
+  frame(s, "27", 5, null);
   s.addText("Fishr-EI meets the pre-registered rule on Waterbirds and fails on Colored MNIST. Four more datasets confirm why: its variance criterion groups whatever the reference ERM gets wrong, which is the shortcut on Waterbirds but flipped labels or hard examples elsewhere.",
     { x: X0, y: 1.6, w: W - 0.5, h: 2.7, fontSize: 26, bold: true, color: INK, margin: 0, valign: "top", isTextBox: true, charSpacing: -0.5 });
   s.addShape(pres.shapes.LINE, { x: X0, y: 4.55, w: 2.2, h: 0, line: { color: RUST, width: 2 } });
@@ -468,7 +483,7 @@ pres.addSection({ title: "6 Lessons" });
 pres.addSection({ title: "Annexes" });
 function annex(num, sec, t, src) { const s = page("Annexes"); frame(s, num, null, src, "Appendix · " + num + " · " + sec); title(s, t, { size: 28 }); return s; }
 const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}));
-{ const s = page("Annexes"); s.addImage({ path: CP2 + "p-13.png", x: 0, y: 0, w: 13.333, h: 7.5 }); s.addShape(pres.shapes.RECTANGLE, { x: 11.3, y: 6.9, w: 1.0, h: 0.35, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" } }); s.addText("A1", { x: 11.55, y: 7.0, w: 0.7, h: 0.28, fontFace: MONO, fontSize: 10, color: LIGHT, align: "right", margin: 0, isTextBox: true }); s.addNotes("Anexo A1 (Miguel): reprodução completa, treino, teste e teste a cinzento."); }
+{ const s = page("Annexes"); s.addImage({ path: CP2 + "cp2_p13.png", x: 0, y: 0, w: 13.333, h: 7.5 }); s.addShape(pres.shapes.RECTANGLE, { x: 11.3, y: 6.9, w: 1.0, h: 0.35, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" } }); s.addText("A1", { x: 11.55, y: 7.0, w: 0.7, h: 0.28, fontFace: MONO, fontSize: 10, color: LIGHT, align: "right", margin: 0, isTextBox: true }); s.addNotes("Anexo A1 (Miguel): reprodução completa, treino, teste e teste a cinzento."); }
 {
   const s = annex("A2", "Literature", "Inferring environments: the wider literature", "Each claim checked in the paper and the official repository.");
   const t = [hdr(["Method", "Env. labels", "Needs", "Signal", "Known weak spot", "Code vs paper"]),
@@ -478,70 +493,58 @@ const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}))
     small(["ZIN (NeurIPS'22)", "no", "auxiliary variable Z", "learned partition", "Thm. 1: no guarantee without extra information", "16 hidden units instead of 32"]),
     small(["Deep CORAL (ECCV-W'16)", "yes", "domain labels", "feature covariance, 2nd order", "marginal, ignores the label", "DomainBed: d² instead of 4d²"]),
     small(["Fishr (ICML'22)", "yes", "environment labels", "gradient variance, 2nd order", "'may be inferred', never tested", "missing comma in argparse"]),
-    small(["Fishr-EI (ours)", "no", "reference ERM", "gradient 2nd moment", "groups label noise (slides 17-19)", "shared/fishr_ei.py"], { color: RUST, bold: true })];
+    small(["Fishr-EI (ours)", "no", "reference ERM", "gradient 2nd moment", "groups label noise (slides 17-20)", "shared/fishr_ei.py"], { color: RUST, bold: true })];
   s.addTable(t, { x: X0, y: 1.95, w: W, colW: [1.85, 0.9, 1.6, 1.75, 2.6, 2.37], rowH: 0.5, fontFace: "Arial", valign: "middle" });
   s.addNotes("Anexo A2 (Afonso). O ZIN não diz que o Fishr-EI falha, só que sem informação extra não há garantia.");
 }
 {
-  const s = annex("A3", "Derivations", "Fishr-EI: the inference objective", "shared/fishr_ei.py (docstring); independent verifier: brute force matches the global optimum in 239/240 cases.");
-  const px = [[1222, 161], [1304, 161], [2286, 103], [2598, 104], [1966, 165], [2937, 104]]; const sc = W / 2937; let yy = 1.95;
-  px.forEach(([pw, ph], k) => { s.addImage({ path: F + `eq_a3_${k}.png`, x: X0, y: yy, w: pw * sc, h: ph * sc }); yy += ph * sc + 0.3; });
-  s.addNotes("Anexo A3 (Afonso): definição, igualdade D(q), tudo num grupo dá zero, convexidade, subida monótona, decomposição.");
-}
-{
-  const s = annex("A4", "Waterbirds controls", "Waterbirds controls: schedule and penalty", "results/controls/waterbirds_lambda0_effect.csv; ERM stopped at step 300 from results/raw/waterbirds.csv.");
-  const t = [hdr(["Split", "λ = 0", "with penalty", "effect", "seeds", "p adjusted"]), row(["random", "61.7", "66.7", "+5.0", "10/10", "0.0098"]), row(["ERM errors", "66.6", "66.6", "+0.0", "5/10", "1.0"]),
-    row(["EIIL", "64.9", "67.9", "+3.0", "9/10", "0.098"]), row(["Fishr-EI", "69.1", "73.1", "+4.0", "10/10", "0.0098"], OURS)];
-  s.addTable(t, { x: X0, y: 1.95, w: 8.5, colW: [1.8, 1.2, 1.5, 1.2, 1.2, 1.6], rowH: 0.42, fontFace: "Arial" });
-  body(s, "ERM stopped at step 300 (same schedule as Fishr, no penalty): 49.5% worst group. The schedule does not explain the gain.", X0, 4.3, 8.5, 0.8, { fontSize: 13 });
-  s.addNotes("Anexo A4 (Afonso). Worst-group de teste (%), 10 seeds.");
-}
-{
-  const s = annex("A5", "Secondary comparisons", "Gap closed and secondary comparisons", "results/stats_secondary_A6.csv (Holm within each dataset's secondary family), results/final_table_*.csv");
-  body(s, [{ text: "Gap closed: ", options: { bold: true } }, { text: "G = (acc_split − acc_random) / (acc_true − acc_random). On Waterbirds G = 2.23 for Fishr-EI, but true − random is only 2.9 points and the 'true' environments are our own rule, so G is not read as 'better than the ceiling'.", options: { breakLine: true } },
-    { text: "Secondary family: ", options: { bold: true } }, { text: "all other pairwise comparisons, with their own Holm correction; exploratory." }], X0, 1.95, W, 1.4, { fontSize: 13 });
+  const s = annex("A3", "Waterbirds controls", "Waterbirds controls and secondary comparisons", "results/controls/waterbirds_lambda0_effect.csv; results/stats_secondary_A6.csv (Holm within each dataset's secondary family).");
+  const t = [hdr(["Split", "λ = 0", "with penalty", "effect", "seeds", "p adjusted"]), row(["random", "61.7", "66.7", "+5.0", "10/10", "0.0098"], { fontSize: 12, color: INK, border: [B(), B(), B(0.75), B()] }), row(["ERM errors", "66.6", "66.6", "+0.0", "5/10", "1.0"], { fontSize: 12, color: INK, border: [B(), B(), B(0.75), B()] }),
+    row(["EIIL", "64.9", "67.9", "+3.0", "9/10", "0.098"], { fontSize: 12, color: INK, border: [B(), B(), B(0.75), B()] }), row(["Fishr-EI", "69.1", "73.1", "+4.0", "10/10", "0.0098"], OURS)];
+  s.addTable(t, { x: X0, y: 1.9, w: 7.6, colW: [1.6, 1.0, 1.4, 1.1, 1.0, 1.5], rowH: 0.33, fontFace: "Arial" });
+  body(s, "ERM stopped at step 300 (Fishr's schedule, no penalty): 49.5% worst group. The schedule does not explain the gain.", X0, 3.7, 7.6, 0.55, { fontSize: 12 });
   const t6 = [hdr(["Secondary comparison", "difference", "p Holm"]), row(["Waterbirds: Fishr-EI vs true envs", "+3.5", "0.082"], { fontSize: 12 }), row(["Waterbirds: Fishr-EI vs random", "+6.4", "0.037"], { fontSize: 12 }),
     row(["Waterbirds: true vs random", "+2.9", "0.041"], { fontSize: 12 }), row(["Colored MNIST 0.05: random vs Fishr-EI", "+16.3", "0.047"], { fontSize: 12 }), row(["Colored MNIST 0.25: Fishr-EI vs random", "+39.3", "0.047"], { fontSize: 12 })];
-  s.addTable(t6, { x: X0, y: 3.55, w: 8.5, colW: [5, 1.5, 2], rowH: 0.38, fontFace: "Arial" });
-  s.addNotes("Anexo A5 (Miguel e Afonso).");
+  s.addTable(t6, { x: X0, y: 4.35, w: 7.6, colW: [4.6, 1.4, 1.6], rowH: 0.33, fontFace: "Arial" });
+  body(s, [{ text: "Gap closed ", options: { bold: true } }, { text: "G = (split − random) / (true − random). On Waterbirds G = 2.23 for Fishr-EI, but true − random is only 2.9 points, so G is not read as beating the ceiling.", options: { breakLine: true } },
+    { text: "Secondary family: ", options: { bold: true } }, { text: "every other comparison, own Holm correction, exploratory." }], 9.1, 1.95, XR - 9.1, 3.5, { fontSize: 12, paraSpaceAfter: 8 });
+  s.addNotes("Anexo A3 (Afonso e Miguel). Worst-group de teste (%), 10 seeds.");
 }
 {
-  const s = annex("A6", "Hyperparameters", "How the inference was tuned", "results/cmnist/inference_hparams.json, waterbirds/selected_hparams.json, waterbirds/README.md");
-  body(s, [{ text: "Colored MNIST: ", options: { bold: true } }, { text: "validation = 10% of training data, seeds 100 to 102, worst-group validation accuracy. Test data and true environments never enter.", options: { breakLine: true } },
-    { text: "Waterbirds: ", options: { bold: true } }, { text: "official validation set, mean over 10 seeds; per split λ ∈ {10², …, 10⁶}, ℓ2 ∈ {10⁻³, 10⁻², 10⁻¹} (Fishr-EI: λ = 10⁴, ℓ2 = 10⁻²).", options: { breakLine: true } },
-    { text: "EIIL: ", options: { bold: true } }, { text: "Colored MNIST 10 000 steps at noise 0.05, 1 000 at 0.10 and 0.25; Waterbirds 10 000 steps; lr 1e-3.", options: { breakLine: true } },
-    { text: "Fishr-EI: ", options: { bold: true } }, { text: "no inference hyperparameters (alternating ascent, 20 restarts, converges in under 10 steps; n_steps = 100 is only a cap).", options: { breakLine: true } },
-    { text: "Fishr: ", options: { bold: true } }, { text: "Colored MNIST: the paper's values on every split (λ ≈ 9×10⁴, warm-up 190 steps, 501 steps)." }], X0, 1.95, W, 3, { fontSize: 15, paraSpaceAfter: 10 });
-  s.addNotes("Anexo A6 (Miguel). Atenção: o cmnist/README.md ainda descreve uma grelha de afinação do Fishr-EI que já não se aplica.");
+  const s = annex("A4", "Settings", "Hyperparameters, and where code and paper differ", "results/cmnist/inference_hparams.json, waterbirds/selected_hparams.json; differences checked in the official repositories.");
+  label(s, "How each method was tuned", X0, 1.9, 5.5);
+  body(s, [{ text: "Colored MNIST: ", options: { bold: true } }, { text: "validation = 10% of the training data; test data and true environments never used.", options: { breakLine: true } },
+    { text: "Waterbirds: ", options: { bold: true } }, { text: "official validation set; per split λ ∈ {10², …, 10⁶}, ℓ2 ∈ {10⁻³, 10⁻², 10⁻¹} (Fishr-EI: λ = 10⁴, ℓ2 = 10⁻²).", options: { breakLine: true } },
+    { text: "EIIL: ", options: { bold: true } }, { text: "10 000 inference steps (1 000 at Colored MNIST 0.10 and 0.25), lr 10⁻³.", options: { breakLine: true } },
+    { text: "Fishr-EI: ", options: { bold: true } }, { text: "nothing to tune (20 restarts, under 10 steps).", options: { breakLine: true } },
+    { text: "Fishr on Colored MNIST: ", options: { bold: true } }, { text: "the paper's values on every split (λ ≈ 9×10⁴, warm-up 190, 501 steps)." }], X0, 2.2, 5.5, 4.4, { fontSize: 12.5, paraSpaceAfter: 7 });
+  label(s, "Paper versus code", 7.0, 1.9, 5);
+  const it = ["EIIL's IRM penalty is 191 257 in its script; IRM and Fishr use 91 257.", "EIIL thresholds q at 0.5; the paper samples from a Bernoulli.",
+    "Fishr's Colored MNIST script misses a comma in argparse: two variants never run as written.", "Fishr's code divides the variance by n, the paper by n − 1.",
+    "Our Fishr uses closed-form per-example gradients, equal to BackPACK's to 3·10⁻⁸."];
+  body(s, it.map((t, i) => ({ text: t, options: Object.assign({ bullet: true }, i < it.length - 1 ? { breakLine: true } : {}) })), 7.0, 2.2, XR - 7.0, 4.4, { fontSize: 12.5, paraSpaceAfter: 7 });
+  s.addNotes("Anexo A4 (Miguel e Afonso).");
 }
 {
-  const s = annex("A7", "Code vs paper", "Paper versus code: what changes comparisons", "Checked in the official repositories.");
-  const it = ["EIIL's IRM penalty is 191 257 in its script; the original IRM and the Fishr repository use 91 257.", "EIIL thresholds q at 0.5; the paper samples from a Bernoulli.",
-    "Fishr's Colored MNIST script misses a comma in argparse: the off-diagonal and not-centred variants never run as written.", "Fishr's Colored MNIST penalty is not divided by the number of environments; the paper's v_e uses 1/(n − 1), the code 1/n.",
-    "We reimplemented Fishr with closed-form per-example gradients, equal to BackPACK's to 3·10⁻⁸."];
-  body(s, it.map((t, i) => ({ text: t, options: Object.assign({ bullet: true }, i < it.length - 1 ? { breakLine: true } : {}) })), X0, 1.95, W, 3.5, { fontSize: 15, paraSpaceAfter: 10 });
-  s.addNotes("Anexo A7 (Afonso).");
-}
-{
-  const s = annex("A8", "Failure diagnostic", "The diagnostic in numbers", "cmnist/diag_sweep.py, results/cmnist/diag_sweep.csv: each row stores seed, commit, reference hash, hyperparameters, GPU and command.");
+  const s = annex("A5", "Failure diagnostic", "The diagnostic in numbers", "cmnist/diag_sweep.py, results/cmnist/diag_sweep.csv: each row stores seed, commit, reference hash, hyperparameters, GPU and command.");
   const t = [hdr(["Split", "test 0.05", "test 0.25", "shape gap (0.05 / 0.25)", "train < 0.6 (0.05 / 0.25)"]), row(["true", "90.6", "69.8", "0.00 / 0.00", "0 / 0"]), row(["ideal colour split", "89.2", "59.1", "0.00 / 0.00", "0 / 2"]),
     row(["EIIL", "41.2", "61.1", "0.64 / 0.09", "1 / 1"]), row(["Fishr-EI", "57.4", "57.4", "0.32 / 0.32", "10 / 10"], OURS)];
   s.addTable(t, { x: X0, y: 1.95, w: 9.5, colW: [2.3, 1.4, 1.4, 2.2, 2.2], rowH: 0.42, fontFace: "Arial" });
   body(s, "Second machine. Differences from the main grid: Fishr-EI at 0.25 gives 57.4 here against 52.0; EIIL at 0.25 used 10 000 inference steps here against 1 000, so it is a different split; Fishr-EI collapses in 10/10 seeds at 0.05 here against 9/10. Results slides always use the main grid; this sweep only explains the mechanism.", X0, 4.3, 9.5, 1.3, { fontSize: 13 });
-  s.addNotes("Anexo A8 (Afonso).");
+  s.addNotes("Anexo A5 (Afonso).");
 }
 
 {
-  const s = annex("A9", "Second factor", "Second factor: λ assumes balanced environments", "Ideal colour split: groups = colour agrees / disagrees with the label (15% / 85%). Fishr's λ from the paper. results/cmnist/diag_sweep.csv");
+  const s = annex("A6", "Second factor", "Second factor: λ assumes balanced environments", "Ideal colour split: groups = colour agrees / disagrees with the label (15% / 85%). Fishr's λ from the paper. results/cmnist/diag_sweep.csv");
   img(s, F + "diag_collapse.png", X0, 1.95, 6.9, [1628, 968]);
   body(s, [{ text: "Even the ideal colour split collapses ", options: { bold: true } }, { text: "in 2/10 seeds at noise 0.25, and reaches 59.1% against 69.8% for the true environments.", options: { breakLine: true } },
     { text: "Its groups are 15% / 85%, and so are Fishr-EI's (15% to 23% small group). ", options: {} }, { text: "The paper's λ was tuned for two balanced environments.", options: { bold: true, breakLine: true } },
     { text: "Label noise is the main cause; λ makes it worse. We did not test a smaller λ.", options: { color: MID } }],
     8.45, 2.05, XR - 8.45, 4.0, { fontSize: 13, paraSpaceAfter: 10 });
-  s.addNotes("Anexo A9 (Miguel). Há um segundo fator. Até a divisão ideal por cor colapsa em 2 de 10 seeds a 0.25 e fica 10 pontos abaixo dos ambientes verdadeiros. Os grupos dela são 15/85, como os do Fishr-EI, e o λ do artigo foi afinado para dois ambientes equilibrados. O fator principal é o ruído de etiqueta; o λ agrava. Não testámos λ menores: fica para trabalho futuro.");
+  s.addNotes("Anexo A6 (Miguel). Há um segundo fator. Até a divisão ideal por cor colapsa em 2 de 10 seeds a 0.25 e fica 10 pontos abaixo dos ambientes verdadeiros. Os grupos dela são 15/85, como os do Fishr-EI, e o λ do artigo foi afinado para dois ambientes equilibrados. O fator principal é o ruído de etiqueta; o λ agrava. Não testámos λ menores: fica para trabalho futuro.");
 }
 {
-  const s = annex("A10", "Noise study", "Noise study: results and the pre-registered rule", "results/noise_study/T1_table.csv, H1_rule.csv. Paired Wilcoxon, 10 seeds, Holm within each dataset. Worst group (%) or PACS held-out accuracy (%).");
+  const s = annex("A7", "Noise study", "Noise study: results and the pre-registered rule", "results/noise_study/T1_table.csv, H1_rule.csv. Paired Wilcoxon, 10 seeds, Holm within each dataset. Worst group (%) or PACS held-out accuracy (%).");
   const R = [["Waterbirds", "0", "72.3", "68.1", "66.6", "66.7", "69.6", "60.8", "yes"], ["", "0.05", "50.8", "58.0", "59.2", "65.4", "66.5", "62.0", "no"], ["", "0.10", "50.8", "56.1", "55.7", "65.6", "66.3", "63.8", "no"], ["", "0.25", "48.6", "49.0", "50.7", "55.6", "53.5", "58.1", "no"],
     ["CelebA", "0", "13.1", "18.9", "15.2", "42.7", "53.3", "46.2", "no"], ["", "0.05", "11.6", "14.9", "11.5", "42.2", "48.0", "42.6", "no"], ["", "0.10", "10.4", "14.2", "12.1", "43.9", "48.3", "40.7", "no"], ["", "0.25", "20.4", "27.2", "27.9", "41.5", "42.0", "30.1", "no"],
     ["CivilComments", "0", "21.6", "22.4", "20.7", "39.1", "40.0", "46.7", "no"], ["", "0.05", "18.5", "17.6", "17.9", "33.5", "34.5", "42.3", "no"], ["", "0.10", "19.2", "26.4", "26.0", "28.2", "28.4", "37.9", "no"], ["", "0.25", "34.4", "45.2", "45.3", "26.0", "25.9", "24.7", "no"],
@@ -550,10 +553,10 @@ const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}))
   const t = [hdr(["Dataset", "noise", "Fishr-EI", "EIIL", "ERM errors", "random", "true", "ERM", "rule met?"])].concat(R.map((r) => row(r, (i) => (i === 2 || (i === 8 && r[8] === "yes") ? smo : sm))));
   s.addTable(t, { x: X0, y: 1.85, w: 9.6, colW: [1.7, 0.8, 1.05, 0.9, 1.15, 1.0, 0.9, 0.9, 1.2], rowH: 0.285, fontFace: "Arial" });
   body(s, "CivilComments at 0.25: every inferred split beats random and true because ERM itself drops to 24.7; the rule still fails (Fishr-EI below EIIL and the error split).", 11.0, 1.95, XR - 11.0, 3.0, { fontSize: 10.5, color: MID });
-  s.addNotes("Anexo A10 (Miguel). A regra pré-registada só se cumpre no Waterbirds sem ruído e no PACS a 0.10; no PACS a 0.10 todas as divisões inferidas continuam muito abaixo da aleatória.");
+  s.addNotes("Anexo A7 (Miguel). A regra pré-registada só se cumpre no Waterbirds sem ruído e no PACS a 0.10; no PACS a 0.10 todas as divisões inferidas continuam muito abaixo da aleatória.");
 }
 {
-  const s = annex("A11", "Exploratory tests", "Noise study: exploratory tests", "results/noise_study/H3_points.csv, H4_noise_effect.csv, X_xai.csv. Exploratory: not part of the pre-registered family.");
+  const s = annex("A8", "Exploratory tests", "Noise study: exploratory tests", "results/noise_study/H3_points.csv, H4_noise_effect.csv, X_xai.csv. Exploratory: not part of the pre-registered family.");
   const t = [hdr(["Test", "Question", "Result"]),
     small(["H2", "Do the flipped labels gather in the small group?", "Yes, all 11 noisy settings, 10/10 seeds, p = 0.001"]),
     small(["H3", "Does Fishr-EI's advantage over random track the noise gap between groups?", "No: Spearman ρ = −0.02 (p = 0.84, n = 150); with purity ρ = 0.08"]),
@@ -561,7 +564,23 @@ const small = (cells, o) => row(cells, Object.assign({ fontSize: 11 }, o || {}))
     small(["XAI", "Does the final model decide by the spurious attribute?", "Inferred splits often do on CelebA and CivilComments (4/10 to 9/10 seeds); true envs and random never at noise 0, Waterbirds never"])];
   s.addTable(t, { x: X0, y: 1.95, w: W, colW: [0.9, 4.6, 5.57], rowH: 0.55, fontFace: "Arial", valign: "middle" });
   body(s, "Reading: injected noise is enough to break Fishr-EI (H2, H4 on Waterbirds), but the size of the noise gap does not predict how much it loses (H3). What the reference ERM gets wrong decides the result.", X0, 5.0, W, 0.9, { fontSize: 13 });
-  s.addNotes("Anexo A11 (Afonso).");
+  s.addNotes("Anexo A5 (Afonso).");
 }
 
-(async () => { const out = "/home/claude/deck/TAAC_final_FishrEI_v3.pptx"; await pres.writeFile({ fileName: out }); await applyTheme(out, THEME); console.log("written", out, pres.slides.length, "pages"); })();
+{
+  const s = annex("A9", "Datasets", "The datasets at a glance", "Training images by group (label / spurious attribute); PACS by domain. results/samples/ (notebooks/nb_samples.py).");
+  const H = 4.15; let x = X0;
+  [["waterbirds_overview.png", 837, 1119], ["celebA_overview.png", 840, 1119], ["pacs_overview.png", 1294, 1154]].forEach(([f, w, h]) => { s.addImage({ path: F3 + f, x, y: 1.8, w: H * w / h, h: H }); x += H * w / h + 0.18; });
+  body(s, [{ text: "CivilComments (text): ", options: { bold: true } }, { text: "\"So you would want to punish a woman who has an abortion?\" is labelled not toxic and mentions an identity group, the minority pattern for this dataset." }],
+    X0, 6.15, W, 0.6, { fontSize: 12 });
+  s.addNotes("Anexo A9 (Afonso). Para mostrar o que são os grupos minoritários de cada dataset.");
+}
+{
+  const s = annex("A10", "Inside the splits", "What Fishr-EI's split contains on Waterbirds and CelebA", "Training examples drawn from each part of the split, one seed, no injected noise (Waterbirds last row: 10% noise). results/samples/");
+  s.addImage({ path: F3 + "waterbirds_inside_split.png", x: X0, y: 1.8, w: 5.2, h: 5.2 * 1175 / 1406 });
+  s.addImage({ path: F3 + "celebA_inside_split.png", x: 6.55, y: 1.8, w: 5.7, h: 5.7 * 889 / 1399 });
+  body(s, "Waterbirds: the small group holds landbirds on water and waterbirds on land (9× enriched); with 10% noise it fills with flipped labels. CelebA: many minority women stay in the large group while hard majority faces are pulled in (1.5×).", 6.55, 5.6, 5.7, 1.2, { fontSize: 12 });
+  s.addNotes("Anexo A10 (Miguel).");
+}
+
+(async () => { const out = path.join(__dirname, "..", "TAAC_FishrEI_slides.pptx"); await pres.writeFile({ fileName: out }); await applyTheme(out, THEME); console.log("written", out, pres.slides.length, "pages"); })();
