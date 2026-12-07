@@ -1,38 +1,38 @@
-# Estudo de ruído de etiqueta (exploratório, depois da entrega)
+# Estudo de ruído de etiqueta (exploratório, posterior ao pré-registo)
 
-Pergunta: o Fishr-EI funciona no Waterbirds porque lá não há etiquetas trocadas? Se for isso,
-injetar ruído no Waterbirds deve estragá-lo, e um segundo dataset real sem ruído (CelebA) deve
-comportar-se como o Waterbirds.
+Hipótese: o Fishr-EI funciona onde não há etiquetas trocadas, porque o critério de variância
+também agrupa as etiquetas trocadas (no Colored MNIST o grupo pequeno junta-as e o Fishr colapsa).
+Teste: o mesmo protocolo da grelha principal do Waterbirds em mais datasets, com ruído injetado
+nas etiquetas de treino (η = 0, 0.05, 0.10, 0.25; validação e teste limpos).
 
-Mesmo protocolo da grelha principal do Waterbirds (`waterbirds/run_grid.py`): features fixas da
-ResNet-50, regressão logística, 5 divisões (`true`, `random`, `erm_errors`, `eiil`, `fishr_ei`),
-grelha λ × ℓ2 escolhida no worst-group da validação, 10 seeds. Única diferença: as etiquetas de
-TREINO são trocadas com probabilidade η (gerador fixo por seed, encaixado entre níveis).
-Validação e teste ficam limpos.
+| dataset | tipo | atalho | métrica |
+|---|---|---|---|
+| Waterbirds | imagens, binário | fundo | worst-group |
+| CelebA | imagens, binário | género (loiro) | worst-group |
+| CivilComments (WILDS) | texto, binário | menção de identidade (tóxico) | worst-group |
+| PACS, VLCS (DomainBed, do artigo do Fishr) | imagens, 7 e 5 classes, 4 domínios | domínio | exatidão no domínio deixado de fora |
 
-Não faz parte do pré-registo do Checkpoint 2: os testes são exploratórios.
+## Correr no Windows (ambiente conda `rocm`), por ordem
+1. `noise_study\1_instalar.bat`: instala `requirements_noise.txt` e o `wilds` sem dependências (não toca no PyTorch ROCm).
+2. `noise_study\2_preparar_datasets.bat`: descarrega e extrai as features (log em `logs\prepare.log`).
+3. `noise_study\3_teste_rapido.bat`: o mesmo pipeline da noite com poucos exemplos e 2 seeds, 4 trabalhos em paralelo na GPU. Tem de acabar sem falhas.
+4. `noise_study\4_correr_noite.bat`: 18 trabalhos por prioridade.
 
-## Correr (Windows, ambiente conda `rocm`)
-1. `noise_study\setup_datasets.bat` (uma vez, a ver). Instala o `wilds` sem dependências (não
-   mexe no PyTorch ROCm), descarrega e extrai as features do Waterbirds e do CelebA, verifica a
-   GPU e corre um teste de 2 minutos. Demora 30 a 60 min, sobretudo o download.
-2. `noise_study\run_overnight.bat`. Corre por ordem de prioridade: Waterbirds 0.10, 0.25,
-   CelebA 0.00, 0.10, Waterbirds 0.05, 0.00. Cada trabalho demora mais ou menos o mesmo que a
-   grelha principal do Waterbirds; com `set EIIL_MODE=long` antes, cerca de 15% menos.
-   Pode-se interromper (Ctrl+C) e voltar a correr: retoma nas seeds que faltam.
-   Enquanto corre, o Windows não suspende (o processo pede-o ao sistema; nada fica alterado).
-3. De manhã: `results\noise_study\summary.md` e `wga_vs_noise.png` (o resumo é refeito depois
-   de cada trabalho; `python noise_study\summarize.py` refaz à mão).
+## O que cada trabalho faz (`run_job.py`)
+ERM de referência com as etiquetas com ruído, 5 divisões (true, random, erm_errors, eiil, fishr_ei),
+Fishr com a grelha λ × ℓ2 inteira treinada em paralelo na GPU (`trainer.py`, equivalente configuração
+a configuração a `waterbirds/train_last_layer.train_one`), escolha na validação, 10 seeds.
+Diagnóstico por divisão (etiquetas trocadas no grupo pequeno e no grande, pureza, concordância com
+a divisão pelos erros) e figura do mecanismo (`mechanism.py`: resíduos, heatmap de h, penalização vs
+confiança).
 
-Um trabalho só: `python noise_study\run_noise.py --dataset celebA --noise 0.10 --resume`.
+## Análises (`summarize.py`, refeito depois de cada trabalho)
+T1 tabela com IC 95% e gap closed; H1 regra do Checkpoint 2 (Wilcoxon + Holm); H2 o grupo pequeno
+concentra as trocadas?; H3 vantagem sobre random vs gap de ruído e vs pureza (Spearman); H4 o ruído
+tira a vantagem?; família secundária; XAI por árvore de profundidade 2. Saída:
+`results\noise_study\summary.md` e figuras.
 
-## Saídas, por trabalho (`results/noise_study/<dataset>_noise<η>/`)
-`grid_val.csv` (toda a grelha), `diagnostics.csv` (por seed e divisão: tamanho do grupo pequeno,
-pureza contra o atalho, taxa de etiquetas trocadas em cada grupo, concordância com a divisão pelos
-erros), `selected_hparams.json`, `final.csv`, `manifest.json` (argumentos, GPU, versões, commit),
-`run.log`.
-
-## CelebA
-y = cabelo loiro, atributo espúrio a = não homem (`a == y`: o atalho concorda). Grupos
-g = 2y + a, como no Waterbirds; o grupo pior costuma ser homens loiros. Versão do group_DRO,
-descarregada pelo pacote `wilds`.
+## À prova de erros
+Cada trabalho num processo próprio, com limite de tempo e até 2 repetições (retoma nas seeds feitas);
+cada seed e cada divisão em try/except; escrita atómica; datasets sem features são saltados.
+Logs: `logs\orchestrator.log`, `logs\status.json`, `logs\jobs\<trabalho>.log`, `results\noise_study\<trabalho>\run.log`.

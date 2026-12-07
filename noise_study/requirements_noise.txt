@@ -1,0 +1,15 @@
+# Pacotes do estudo de ruído, instalados no ambiente conda que já tem o PyTorch ROCm.
+# NÃO inclui torch/torchvision de propósito (para não trocar a versão ROCm).
+# O pacote wilds é instalado à parte, sem dependências (ver 1_instalar.bat).
+numpy
+pandas
+scipy
+matplotlib
+scikit-learn
+pillow
+tqdm
+pytz
+outdated
+psutil
+gdown>=5
+transformers>=4.40
