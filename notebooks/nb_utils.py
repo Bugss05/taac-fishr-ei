@@ -55,7 +55,13 @@ def sample(name, width=900):
 
 
 def text_samples(name):
-    return show(pd.read_csv(SAMPLES / name))
+    """A small text table rendered as Markdown, so it reads well in Jupyter and on GitHub."""
+    from IPython.display import Markdown
+    df = pd.read_csv(SAMPLES / name)
+    cell = lambda v: str(v).replace("|", "/")
+    lines = ["| " + " | ".join(df.columns) + " |", "|" + "---|" * len(df.columns)]
+    lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in df.itertuples(index=False)]
+    display(Markdown("\n".join(lines)))
 
 
 def run_experiments(run, quick):

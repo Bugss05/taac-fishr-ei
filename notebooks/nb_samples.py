@@ -55,7 +55,7 @@ def wilds_train(name, root=None):
         m = pd.read_csv(root / "civilcomments_v1.0" / "all_data_with_identities.csv", usecols=cols)
         m = m[m.split == "train"].reset_index(drop=True)
         ident = m[["male", "female", "LGBTQ", "christian", "muslim", "other_religions", "black", "white"]].fillna(0)
-        df = pd.DataFrame({"text": m.comment_text, "y": (m.toxicity >= 0.5).astype(int), "a": (ident >= 0.5).any(axis=1).astype(int),
+        df = pd.DataFrame({"text": m.comment_text.fillna("").astype(object), "y": (m.toxicity >= 0.5).astype(int), "a": (ident >= 0.5).any(axis=1).astype(int),
                            "offensive": m[["obscene", "insult", "identity_attack", "severe_toxicity", "threat"]].max(axis=1)})
         fa = root / "feats" / "civilcomments" / "train_a.npy"   # WILDS' own identity_any, used by the experiments
         if fa.exists():
@@ -80,6 +80,17 @@ def split_of(job):
     return z["q"], z["flip"]
 
 
+IDENTITY_WORDS = r"\b(?:women|woman|black|white|christians?|muslims?|gay|lesbian|jewish|catholics?|female|male)\b"
+
+
+def readable(df):
+    """Short comments with low offensiveness scores and no links or repeated words, readable on a slide."""
+    import re
+    bad = re.compile(r"_|http|www|(\b\w+\b)(?: \1\b){2,}")
+    t = df.text.astype(str)
+    return (t.str.len().between(40, 140).values & (df.offensive < 0.1).values & ~np.array([bool(bad.search(x)) for x in t]))
+
+
 def pick(mask, k, seed=0):
     idx = np.where(mask)[0]
     return np.random.default_rng(seed).choice(idx, min(k, len(idx)), replace=False) if len(idx) else idx
@@ -95,11 +106,12 @@ def selections(name, root=None, k=4):
     if name == "waterbirds":
         q10, flip = split_of("waterbirds_noise0.10")
         sel["10% noise, small group: flipped labels"] = pick((q10 == 1) & flip, k, 4)
-    if name == "civilcomments":   # keep short comments with low offensiveness scores, readable on a slide
-        ok = ((df.text.str.len() < 160) & (df.offensive < 0.2) & ~df.text.str.contains("_|http|www", regex=True)).values
-        sel = {"in the small group: minority (captured)": pick((q == 1) & (df.minority == 1).values & ok, 3, 1),
-               "in the large group: minority (missed)": pick((q == 0) & (df.minority == 1).values & ok, 3, 2),
-               "in the small group: majority (pulled in)": pick((q == 1) & (df.minority == 0).values & ok, 3, 3)}
+    if name == "civilcomments":
+        ok = readable(df)
+        ident = df.text.str.contains(IDENTITY_WORDS, case=False, regex=True).values
+        sel = {"small group, against the shortcut (captured)": pick((q == 1) & (df.minority == 1).values & ok & ident, 2, 1),
+               "large group, against the shortcut (missed)": pick((q == 0) & (df.minority == 1).values & ok & ident, 2, 2),
+               "small group, ordinary comment (pulled in)": pick((q == 1) & (df.minority == 0).values & ok & ~ident, 2, 3)}
     return df, sel
 
 
@@ -149,12 +161,12 @@ def image_gallery(df, rows, title, out, caption=None, label_fn=None):
     fig.savefig(OUT / out, dpi=150, bbox_inches="tight"); plt.close(fig)
 
 
-def text_table(df, rows, extra=None):
+def text_table(df, rows):
     out = []
     for name, idx in rows.items():
         for i in idx:
-            out.append({"where": name, "label": df.y_name.iloc[i], "identity mentioned": "yes" if df.a.iloc[i] else "no",
-                        "comment": textwrap.shorten(str(df.text.iloc[i]).replace("\n", " "), 150)})
+            out.append({"where Fishr-EI put it": name, "toxic?": "yes" if df.y.iloc[i] else "no",
+                        "mentions an identity group?": "yes" if df.a.iloc[i] else "no", "comment": str(df.text.iloc[i]).replace("\n", " ")})
     return pd.DataFrame(out)
 
 
@@ -176,10 +188,12 @@ def build_wilds(root=None):
                       caption="Small group = Fishr-EI's smaller inferred environment. Minority = the spurious attribute disagrees with the label.",
                       label_fn=label)
     df = wilds_train("civilcomments", root)
-    ok = ((df.text.str.len() < 160) & (df.offensive < 0.2) & ~df.text.str.contains("_|http|www", regex=True)).values
-    rows = {f"{yn} / {an}": pick((df.y.values == y) & (df.a.values == a) & ok, 1, 20 + 2 * y + a)
-            for y, yn in ((0, "not toxic"), (1, "toxic")) for a, an in ((0, "no identity"), (1, "mentions identity"))}
-    text_table(df, rows).to_csv(OUT / "civilcomments_overview.csv", index=False)
+    ok = readable(df)
+    ident = df.text.str.contains(IDENTITY_WORDS, case=False, regex=True).values
+    rows = {f"{yn}, {an}": pick((df.y.values == y) & (df.a.values == a) & ok & (ident if a else ~ident), 1, 20 + 2 * y + a)
+            for y, yn in ((0, "not toxic"), (1, "toxic")) for a, an in ((0, "no identity group"), (1, "mentions an identity group"))}
+    t = text_table(df, rows)
+    t[t["toxic?"] == "no"].to_csv(OUT / "civilcomments_overview.csv", index=False)   # toxic comments are not reproduced
     df, rows = selections("civilcomments", root)
     text_table(df, rows).to_csv(OUT / "civilcomments_inside_split.csv", index=False)
 
