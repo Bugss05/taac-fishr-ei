@@ -226,6 +226,49 @@ def domainbed(name, args):
     log.info(f"  {name}: {sum(len(y) for y in Y)} imagens -> {out}")
 
 
+def pacs_hf(args):
+    """PACS a partir do espelho no Hugging Face (flwrlabs/pacs: imagem, domínio, classe), 9991 imagens."""
+    import io
+    import pandas as pd
+    from huggingface_hub import snapshot_download
+    from PIL import Image
+    from torch.utils.data import DataLoader, Dataset
+    out = FEATS / "PACS"
+    if (out / "d.npy").exists():
+        log.info(f"PACS: features já existem em {out}")
+        return
+    log.info("PACS: download do Hugging Face (flwrlabs/pacs) ...")
+    local = snapshot_download(repo_id="flwrlabs/pacs", repo_type="dataset", local_dir=str(DOMAINBED / "pacs_hf"))
+    if args.download_only:
+        return
+    files = sorted(Path(local).rglob("*.parquet"))
+    if not files:
+        raise RuntimeError(f"não encontrei ficheiros parquet em {local}")
+    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    domains = sorted(df["domain"].astype(str).unique())
+    dom = df["domain"].astype(str).map({k: i for i, k in enumerate(domains)}).to_numpy().astype(np.int64)
+    y = df["label"].to_numpy().astype(np.int64)
+    imgs = [v["bytes"] if isinstance(v, dict) else v for v in df["image"]]
+    log.info(f"  PACS: {len(df)} imagens, domínios {domains}, {len(np.unique(y))} classes")
+    model, tf = resnet()
+
+    class DS(Dataset):
+        def __len__(self):
+            return len(imgs)
+
+        def __getitem__(self, i):
+            return tf(Image.open(io.BytesIO(imgs[i])).convert("RGB")), 0
+
+    dl = DataLoader(DS(), batch_size=args.batch_size, num_workers=0, shuffle=False)
+    x = run_loader(model, dl, len(imgs), "PACS")
+    out.mkdir(parents=True, exist_ok=True)
+    np.save(out / "x.npy", x)
+    np.save(out / "y.npy", y)
+    (out / "domains.json").write_text(json.dumps(domains))
+    np.save(out / "d.npy", dom)
+    log.info(f"  PACS: features -> {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", nargs="+", default=["waterbirds", "celebA", "civilcomments", "PACS", "VLCS"])
@@ -248,6 +291,8 @@ def main():
                 wilds_images(name, args)
             elif name == "civilcomments":
                 civilcomments(args)
+            elif name == "PACS":
+                pacs_hf(args)
             elif name in GDRIVE:
                 domainbed(name, args)
             else:
