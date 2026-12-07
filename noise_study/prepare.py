@@ -180,7 +180,12 @@ def domainbed_download(name):
     archive = DOMAINBED / (f"{name}.zip" if name == "PACS" else f"{name}.tar.gz")
     if not archive.exists() or archive.stat().st_size < 1_000_000:
         log.info(f"{name}: download do Google Drive (id {GDRIVE[name]}) ...")
-        gdown.download(id=GDRIVE[name], output=str(archive), quiet=False)
+        try:
+            gdown.download(id=GDRIVE[name], output=str(archive), quiet=False)
+        except Exception as e:
+            raise RuntimeError(
+                f"o Google Drive recusou o download automático ({type(e).__name__}). Descarrega no browser "
+                f"https://drive.google.com/uc?id={GDRIVE[name]} e grava como {archive}; depois corre isto de novo.") from None
     log.info(f"{name}: a extrair {archive.name} ...")
     _safe_extract(archive, DOMAINBED)
     if name == "PACS" and (DOMAINBED / "kfold").exists():
@@ -226,7 +231,7 @@ def main():
     ap.add_argument("--datasets", nargs="+", default=["waterbirds", "celebA", "civilcomments", "PACS", "VLCS"])
     ap.add_argument("--batch_size", type=int, default=256)
     ap.add_argument("--text_batch", type=int, default=256)
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--download-only", action="store_true")
     args = ap.parse_args()
     setup_logging()

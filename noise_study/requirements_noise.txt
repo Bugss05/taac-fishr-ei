@@ -2,7 +2,7 @@
 # NÃO inclui torch/torchvision de propósito (para não trocar a versão ROCm).
 # O pacote wilds é instalado à parte, sem dependências (ver 1_instalar.bat).
 numpy
-pandas
+pandas>=2.2,<3   # o wilds 2.0 parte com o pandas 3 (copy-on-write e dtype str)
 scipy
 matplotlib
 scikit-learn
