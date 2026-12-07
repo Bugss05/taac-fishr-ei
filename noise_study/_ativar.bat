@@ -1,6 +1,15 @@
 @echo off
 REM Ativa o ambiente conda (por defeito "rocm"). Chamado pelos outros .bat; sem setlocal de propósito.
 if "%ENV_NAME%"=="" set "ENV_NAME=rocm"
+if "%TAAC_DATA%"=="" (
+    echo ERRO: define primeiro onde ficam os dados, fora do disco C. Exemplo:  set TAAC_DATA=D:\taac_data
+    exit /b 1
+)
+if not exist "%TAAC_DATA%" mkdir "%TAAC_DATA%"
+REM caches de modelos e do pip tambem fora do C
+set "HF_HOME=%TAAC_DATA%\cache\huggingface"
+set "TORCH_HOME=%TAAC_DATA%\cache\torch"
+set "PIP_CACHE_DIR=%TAAC_DATA%\cache\pip"
 if /i "%CONDA_DEFAULT_ENV%"=="%ENV_NAME%" exit /b 0
 set "CONDA_BAT="
 for %%P in ("%USERPROFILE%\miniconda3" "%USERPROFILE%\anaconda3" "%USERPROFILE%\miniforge3" "%LOCALAPPDATA%\miniconda3" "%LOCALAPPDATA%\anaconda3" "%ProgramData%\miniconda3" "%ProgramData%\anaconda3" "C:\miniconda3" "C:\anaconda3") do (

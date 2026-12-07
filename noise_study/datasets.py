@@ -15,13 +15,16 @@ Em várias classes a etiqueta trocada é uma das outras, ao acaso. Validação e
 smoke=True: subamostra estratificada minúscula, para testar o pipeline em segundos.
 """
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATS = ROOT / "data" / "feats"
+# pasta dos dados (downloads + features): TAAC_DATA se estiver definida (ex.: D:\taac_data), senão data/ do repo
+DATA_ROOT = Path(os.environ["TAAC_DATA"]) if os.environ.get("TAAC_DATA") else ROOT / "data"
+FEATS = DATA_ROOT / "feats"
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
 DATASETS = {
@@ -36,8 +39,10 @@ SMOKE_PER_DOMAIN = 80
 
 
 def feats_dir(name):
-    if name == "waterbirds" and (ROOT / "data" / "waterbirds_feats" / "test_g.npy").exists():
-        return ROOT / "data" / "waterbirds_feats"
+    if name == "waterbirds" and not (FEATS / name / "test_a.npy").exists():
+        for old in (DATA_ROOT / "waterbirds_feats", ROOT / "data" / "waterbirds_feats"):
+            if (old / "test_g.npy").exists():       # features da grelha principal
+                return old
     return FEATS / name
 
 

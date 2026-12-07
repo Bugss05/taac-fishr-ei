@@ -28,7 +28,9 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
+sys.path.insert(0, str(ROOT))
+from noise_study.datasets import DATA_ROOT  # noqa: E402  (TAAC_DATA, ex.: D:\taac_data)
+DATA = DATA_ROOT
 FEATS = DATA / "feats"
 DOMAINBED = DATA / "domainbed"
 GDRIVE = {"PACS": "1JFr8f805nMUelQWWmfnJR3y4_SYoN5Pd", "VLCS": "1skwblH1_okBwxWxmRsp9_qi15hyPpxg8"}
@@ -228,13 +230,15 @@ def main():
     ap.add_argument("--download-only", action="store_true")
     args = ap.parse_args()
     setup_logging()
+    DATA.mkdir(parents=True, exist_ok=True)
+    log.info(f"dados em {DATA}")
     log.info(f"device {DEV} {torch.cuda.get_device_name(0) if DEV == 'cuda' else ''} | torch {torch.__version__}")
     status = {}
     for name in args.datasets:
         t0 = time.time()
         try:
-            if name == "waterbirds" and (DATA / "waterbirds_feats" / "test_g.npy").exists():
-                log.info("waterbirds: a usar data/waterbirds_feats (as features da grelha principal)")
+            if name == "waterbirds" and any((p / "test_g.npy").exists() for p in (DATA / "waterbirds_feats", ROOT / "data" / "waterbirds_feats")):
+                log.info("waterbirds: a usar as features da grelha principal (waterbirds_feats)")
             elif name in ("waterbirds", "celebA"):
                 wilds_images(name, args)
             elif name == "civilcomments":
