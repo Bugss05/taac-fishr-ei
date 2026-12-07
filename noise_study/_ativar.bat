@@ -27,4 +27,8 @@ if /i not "%CONDA_DEFAULT_ENV%"=="%ENV_NAME%" (
 )
 set PYTHONUTF8=1
 set PYTHONUNBUFFERED=1
+REM limita as threads do BLAS por processo (evita "OpenBLAS: Memory allocation failed" com varios processos)
+if "%OPENBLAS_NUM_THREADS%"=="" set OPENBLAS_NUM_THREADS=4
+if "%OMP_NUM_THREADS%"=="" set OMP_NUM_THREADS=4
+if "%MKL_NUM_THREADS%"=="" set MKL_NUM_THREADS=4
 exit /b 0

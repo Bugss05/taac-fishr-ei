@@ -274,7 +274,7 @@ def main():
     ap.add_argument("--datasets", nargs="+", default=["waterbirds", "celebA", "civilcomments", "PACS", "VLCS"])
     ap.add_argument("--batch_size", type=int, default=256)
     ap.add_argument("--text_batch", type=int, default=256)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--download-only", action="store_true")
     args = ap.parse_args()
     setup_logging()
