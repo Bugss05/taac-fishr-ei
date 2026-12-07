@@ -1,0 +1,59 @@
+{
+  "dataset": "celebA",
+  "noise": 0.1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "steps": 1000,
+  "anneal": 300,
+  "bs": 256,
+  "lr": 0.001,
+  "lambdas": [
+    100.0,
+    1000.0,
+    10000.0,
+    100000.0,
+    1000000.0
+  ],
+  "l2s": [
+    0.001,
+    0.01,
+    0.1
+  ],
+  "eiil": "both",
+  "resume": true,
+  "smoke": false,
+  "allow_cpu": false,
+  "verbose": true,
+  "out": null,
+  "eiil_candidates": [
+    [
+      2000,
+      0.01
+    ],
+    [
+      10000,
+      0.001
+    ]
+  ],
+  "device": "cuda",
+  "gpu": "AMD Radeon RX 9070 XT",
+  "torch": "2.9.1+rocm7.2.1",
+  "hip": "7.2.53211-158bd99533",
+  "python": "3.12.16",
+  "commit": "65ef4f6",
+  "command": "D:\\aulas\\Mestrado\\TA AC\\taac-fishr-ei\\noise_study\\run_job.py --dataset celebA --noise 0.1 --resume --eiil both",
+  "started": "2026-12-07 05:27:56",
+  "status": "done",
+  "finished": "2026-12-07 05:40:26",
+  "minutes": 12.5
+}
