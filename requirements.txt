@@ -1,0 +1,18 @@
+# Install PyTorch FIRST, with the line of SETUP.md for your graphics card.
+numpy
+pandas>=2.2,<3          # wilds 2.0 does not work with pandas 3
+scipy
+scikit-learn
+matplotlib
+pillow
+jinja2
+tabulate
+jupyter
+nbformat
+nbconvert
+pytest
+wilds==2.0.0            # Waterbirds, CelebA and CivilComments
+transformers>=4.40      # CivilComments: DistilBERT
+huggingface_hub         # PACS
+pyarrow
+gdown>=5

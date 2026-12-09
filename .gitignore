@@ -226,5 +226,4 @@ external/*
 !external/.gitkeep
 *.pt
 *.npy
-.claude/
 *.done

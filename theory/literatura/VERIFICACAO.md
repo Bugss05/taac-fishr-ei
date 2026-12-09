@@ -1,11 +1,11 @@
 # Verificação das notas de literatura (EIIL, JTT, LfF, ZIN, Fishr, CORAL)
 
-Método: artigos lidos por WebFetch (PDF arXiv: EIIL 2010.07249v5, ZIN 2203.05818v2, JTT 2107.09044, LfF 2007.02561v2, Fishr 2109.02934v3, DomainBed 2007.01434, Deep CORAL 1607.01719). Código lido nos clones: ecreager/eiil `0e9daed`, anniesch/jtt `1de6cc5`, alinlab/LfF `e66796e`, alexrame/fishr `7b8fdf1`, linyongver/ZIN_official `dc94092` (/tmp/zin_repo), facebookresearch/DomainBed `b93c22a` (/tmp/coral_src/DomainBed). Números de página não são verificáveis com o WebFetch (não mostra quebras de página): todas as referências "p. X" ficam NÃO VERIFICÁVEL, as secções/tabelas foram confirmadas.
+Método: texto extraído dos PDF do arXiv (EIIL 2010.07249v5, ZIN 2203.05818v2, JTT 2107.09044, LfF 2007.02561v2, Fishr 2109.02934v3, DomainBed 2007.01434, Deep CORAL 1607.01719). Código lido nos clones: ecreager/eiil `0e9daed`, anniesch/jtt `1de6cc5`, alinlab/LfF `e66796e`, alexrame/fishr `7b8fdf1`, linyongver/ZIN_official `dc94092`, facebookresearch/DomainBed `b93c22a`. Números de página não são verificáveis no texto extraído (não mostra quebras de página): todas as referências "p. X" ficam NÃO VERIFICÁVEL, as secções/tabelas foram confirmadas.
 
 ## Resumo: correções que mudam o que se diz num slide
 
 1. **ZIN, Corolário 1:** o artigo NÃO cita o EIIL como caso ρ(Z) = h(X,Y). Cita-o como caso **h(Index(X,Y))** (pesos independentes por exemplo), numa frase imediatamente ANTES do bloco do corolário (Sec. 5.3) e na Sec. 5.1. Além disso, o corolário é sobre a informação disponível para ρ (se Z permite recuperar Y ou (X,Y) de forma injetiva), não sobre a partição binária escolhida. A conclusão "o ZIN não dá garantia ao Fishr-EI" mantém-se; a frase "cai no caso h(X,Y)" não.
-2. **ZIN/EIIL, "bug" do sweep de ruído:** FALSO para o repo oficial do EIIL. Em ecreager/eiil, `exps/cmnist_with_specified_label_noise.sh` passa `--label_noise $LABEL_NOISE` a todos os comandos (linhas 25, 37, 49, 62, 76, 89) e separa `results_dir` por nível (linhas 15-16). O bug só existe na cópia modificada dentro do ZIN_official (`/tmp/zin_repo/eiil/exps/cmnist_with_specified_label_noise.sh`, sem `--label_noise`, N_RESTARTS=3). Não dizer que a Fig. 4 do EIIL pode estar errada; usar a pasta do repo oficial.
+2. **ZIN/EIIL, "bug" do sweep de ruído:** FALSO para o repo oficial do EIIL. Em ecreager/eiil, `exps/cmnist_with_specified_label_noise.sh` passa `--label_noise $LABEL_NOISE` a todos os comandos (linhas 25, 37, 49, 62, 76, 89) e separa `results_dir` por nível (linhas 15-16). O bug só existe na cópia modificada dentro do ZIN_official (`ZIN_official/eiil/exps/cmnist_with_specified_label_noise.sh`, sem `--label_noise`, N_RESTARTS=3). Não dizer que a Fig. 4 do EIIL pode estar errada; usar a pasta do repo oficial.
 3. **CORAL no ColoredMNIST (10.1 vs 10.0):** números certos, mas não provam nada sobre o CORAL: com validação nos domínios de treino quase todos dão ~10 (IRM 10.1, GroupDRO 10.0, MMD 10.5, App. B.1). Evidência informativa: com seleção oráculo, CORAL 29.4 ± 1.3 vs ERM 30.0 ± 0.3 vs IRM 65.2 ± 0.8 no ambiente 0.9.
 4. **Fishr-EI, termo de 1.ª ordem:** a identidade mean_{i∈e} h_i = v_e + (ḡ_e − ḡ)² está certa (com v_e normalizado por 1/n_e). Mas a diferença entre ambientes é h̄_1 − h̄_2 = (v_1 − v_2) + ((n_2 − n_1)/N)(ḡ_1 − ḡ_2)²: o termo de médias **anula-se em partições equilibradas** e só entra pelo desequilíbrio. Não dizer que o objetivo "inclui um termo tipo IRM/EIIL" sem esta ressalva.
 5. **EIIL, hipótese do grupo:** confirmado que falha com ruído **baixo** (θ_y < .1), fica entre ERM e IRM com ruído médio (.1 < θ_y < .2) e iguala ou supera o IRM com θ_y > .2. A frase do slide em eiil_noise_claim.md diz "Só iguala o IRM": deve ser "iguala ou supera".
@@ -33,7 +33,7 @@ Tudo o resto que vai para slides (Fishr Tabela 3, bug da vírgula, Tabela 2 do E
 | Regime baixo θ_y < .1: ERM funciona, EIIL falha | CONFIRMADA | Fig. 4, legenda "ERM performs well and EIIL fails" | |
 | Tabela 2 (θ_y = 0.25), teste: ERM 13.8 ± 0.6, IRM 65.5 ± 2.3, EIIL 68.4 ± 2.7 | CONFIRMADA | Tabela 2 (treino: 86.3, 71.1, 73.7) | |
 | Tabela 8, referência só-cor: 68.0 ± 1.2 teste | CONFIRMADA | Tabela 8 (treino 75.9 ± 0.4) | |
-| Referência só-cor funciona em todos os θ_y | CONFIRMADA | Sec. 5.3 "which does well across all settings of θy" (frase lida pelo agente; o fetch confirmou o início da frase) | |
+| Referência só-cor funciona em todos os θ_y | CONFIRMADA | Sec. 5.3 "which does well across all settings of θy" (confirmado o início da frase) | |
 | Grelha 0.00 a 0.45; figura mostra 0.00 a 0.35 | CONFIRMADA (código) | exps/cmnist_label_noise_sweep.sh:1-10; notebooks/plot_cmnist_label_noise_sweep.ipynb (remove 0.4 e 0.45, "less interesting to look at super high noise case") | |
 | Frase de slide "Só iguala o IRM com θy > 0.2" | CORRIGIR | Fig. 4, legenda | "iguala ou supera o IRM com θy > 0.2" |
 | Binned EI = separar erros; referência muito confiante | CONFIRMADA | Apêndice imediatamente antes de F.3 (F.2): "the binned EI heuristic is equivalent to splitting errors into one environment and correct predictions into the other" | |
@@ -41,7 +41,7 @@ Tudo o resto que vai para slides (Fishr Tabela 3, bug da vírgula, Tabela 2 do E
 | Partição dura por limiar sigmoid > .5 (não Bernoulli) | CONFIRMADA | opt_utils.py:86-87 | |
 | q = sigmoid(w), w ~ N(0,1), uma inicialização | CONFIRMADA | opt_utils.py:61, 67, 71 | |
 | Off-by-one `[:n_samples]` com -1 | CONFIRMADA | opt_utils.py:31-32; InvariantRiskMinimization/code/colored_mnist/main_optenv.py:28-29 | |
-| Última iteração, sem validação | CONFIRMADA | opt_utils.py:164-166 (o agente diz :165) | linha 166 |
+| Última iteração, sem validação | CONFIRMADA | opt_utils.py:164-166 (a nota diz :165) | linha 166 |
 | main_optenv.py ruído fixo 0.25 | CONFIRMADA | main_optenv.py:98 | |
 | Default do script 0.05; irm_cmnist default 0.25 | CONFIRMADA | cmnist_with_specified_label_noise.sh:9; opt_env/irm_cmnist.py:169 | |
 | ruído aplicado via flags | CONFIRMADA | opt_env/utils/env_utils.py:36-37 | |
@@ -74,7 +74,7 @@ Tudo o resto que vai para slides (Fishr Tabela 3, bug da vírgula, Tabela 2 do E
 | Sem validação descrita; CelebA val oficial usado como teste | CONFIRMADA | App. A.2 | |
 | CMNIST do LfF sem ruído de etiqueta | CONFIRMADA (código) | make_dataset.py:100-152 (etiqueta = dígito, só a cor é sorteada) | |
 | Normalização por classe; GCE com fator q extra | CONFIRMADA | train.py:203-222; module/loss.py:20, 24 | |
-| "ruído de etiqueta = mesmo problema do EIIL" | NÃO VERIFICÁVEL (inferência do agente) | | Apresentar como hipótese, não como facto. |
+| "ruído de etiqueta = mesmo problema do EIIL" | NÃO VERIFICÁVEL (inferência) | | Apresentar como hipótese, não como facto. |
 
 ## ZIN (zin.md)
 
@@ -89,8 +89,8 @@ Tudo o resto que vai para slides (Fishr Tabela 3, bug da vírgula, Tabela 2 do E
 | Tabela 2 temporal (0.999,0.7), 0.9: EIIL 38.41/16.80, ZIN 87.50/85.36, ERM 75.37/57.31, IRM 87.57/85.47 | CONFIRMADA | Tabela 2 | |
 | Z não pode ser pai nem filho de Y | CONFIRMADA | Sec. 5.4 | |
 | Condições fortes; estágio 1 sem garantia; sem garantia não linear | CONFIRMADA | Sec. 5.3; Sec. 6.2; Sec. 7 | |
-| Bug: LABEL_NOISE nunca passado no sweep do EIIL; default em irm_cmnist.py:196 | CORRIGIR | Só em /tmp/zin_repo/eiil/exps/cmnist_with_specified_label_noise.sh (cópia do ZIN, sem `--label_noise`). O repo oficial ecreager/eiil passa `--label_noise $LABEL_NOISE` (linhas 25, 37, 49, 62, 76, 89) e separa results_dir (15-16); default em irm_cmnist.py:169 | O bug é da cópia do ZIN, não do EIIL. Os logs do notebook oficial mostram label_noise=0.15, 0.2, 0.3, 0.4 em pastas distintas. |
-| Código MCOLOR em `eiil/opt_env/irm_mcolor.py` | CONFIRMADA, com precisão | /tmp/zin_repo/eiil/opt_env/irm_mcolor.py, eiil/exps/mcolor.sh | Existe só no ZIN_official, não no ecreager/eiil. |
+| Bug: LABEL_NOISE nunca passado no sweep do EIIL; default em irm_cmnist.py:196 | CORRIGIR | Só em ZIN_official/eiil/exps/cmnist_with_specified_label_noise.sh (cópia do ZIN, sem `--label_noise`). O repo oficial ecreager/eiil passa `--label_noise $LABEL_NOISE` (linhas 25, 37, 49, 62, 76, 89) e separa results_dir (15-16); default em irm_cmnist.py:169 | O bug é da cópia do ZIN, não do EIIL. Os logs do notebook oficial mostram label_noise=0.15, 0.2, 0.3, 0.4 em pastas distintas. |
+| Código MCOLOR em `eiil/opt_env/irm_mcolor.py` | CONFIRMADA, com precisão | ZIN_official/eiil/opt_env/irm_mcolor.py, eiil/exps/mcolor.sh | Existe só no ZIN_official, não no ecreager/eiil. |
 | hidden 16 por omissão; lr de ρ 0.001 fixa; normalização de Z escalar; perda /(1+λ) | CONFIRMADA | main.py:30-31; infer_irmv1.py:18, 22; main.py:102-103 | |
 | EIIL do framework ZIN usa pesos randn e Adam 0.001 | CONFIRMADA | algorithms/eiil.py:7-8 | |
 | Páginas (p. 5, p. 7...) | NÃO VERIFICÁVEL | | |

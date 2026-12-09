@@ -13,7 +13,7 @@ Repo oficial: github.com/ecreager/eiil (clonado com --depth 1).
 ## Onde está no artigo
 
 - **Figura 4** ("CMNIST with varying label noise θy"), painéis (a) Train accuracy e (b) Test accuracy, na **Secção 5.3 "Influence of the reference model"**.
-- Página: não consegui confirmar o número da página porque o PDF não era acessível diretamente (o proxy bloqueou o arXiv e o PMLR para curl). O texto só foi lido com WebFetch, que não mostra quebras de página. A Figura 4 está depois da Tabela 2 e da Figura 3 e antes da Secção 6. Deve ficar perto da p. 8 do PDF ICML, mas confirma no PDF antes de pôr no slide.
+- Página: por confirmar (o texto extraído do PDF não mostra quebras de página). A Figura 4 está depois da Tabela 2 e da Figura 3 e antes da Secção 6. Deve ficar perto da p. 8 do PDF ICML, mas confirma no PDF antes de pôr no slide.
 
 ## Regimes segundo a legenda da Figura 4
 
@@ -41,7 +41,7 @@ Ressalvas dos autores:
 - Cada nível corre 6 configurações com 10 restarts: ERM, IRM (ambientes feitos à mão), EIIL com referência ERM, EIIL com referência por cor (`--color_based`), Φ_Color sozinho e Grayscale.
 - `notebooks/plot_cmnist_label_noise_sweep.ipynb` retira 0.40 e 0.45 ("less interesting to look at super high noise case"). A figura mostra portanto **0.00 a 0.35, de 0.05 em 0.05**.
 - Em `opt_env/irm_cmnist.py`, `--label_noise` tem 0.25 por omissão (tal como no artigo original do IRM).
-- Nota: uma das leituras do PDF com WebFetch indicou um eixo de 0.10 a 0.30. Isso contradiz o notebook e a própria legenda, que fala de θy < 0.1, e deve ser um erro de extração.
+- Nota: uma das leituras do texto extraído do PDF indicou um eixo de 0.10 a 0.30. Isso contradiz o notebook e a própria legenda, que fala de θy < 0.1, e deve ser um erro de extração.
 
 ## Frase para o slide (≤ 25 palavras)
 

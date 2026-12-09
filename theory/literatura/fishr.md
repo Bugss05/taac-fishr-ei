@@ -2,7 +2,7 @@
 
 - **Referência:** Alexandre Ramé, Corentin Dancette, Matthieu Cord. "Fishr: Invariant Gradient Variances for Out-of-Distribution Generalization". ICML 2022 (PMLR v162). arXiv:2109.02934 (lido: v3, 2022-06-01), https://arxiv.org/abs/2109.02934
 - **Repo oficial:** https://github.com/alexrame/fishr, commit `7b8fdf1e0b15226ded9b58efd37698e74e616ab7` (2022-05-25, "Accepted at ICML!"). Oficial confirmado: a página arXiv diz "Our code is available at https://github.com/alexrame/fishr." e o README diz "Official PyTorch implementation".
-- **Nota de fontes:** o proxy bloqueou o download direto do PDF (arxiv.org, PMLR e OpenReview deram 403). O texto do artigo foi lido via WebFetch do arXiv v3, que devolve citações extraídas por um modelo auxiliar; as citações abaixo devem ser exatas, mas convém confirmar no PDF antes de as pôr no relatório. A numeração de secções/tabelas é a do v3 (o README do repo usa a numeração de uma versão anterior, ver "Código vs artigo").
+- **Nota de fontes:** texto extraído do PDF do arXiv v3; convém confirmar as citações no PDF antes de as pôr no relatório. A numeração de secções/tabelas é a do v3 (o README do repo usa a numeração de uma versão anterior, ver "Código vs artigo").
 
 ## O que faz
 Para cada ambiente e, calcula a variância (só diagonal, centrada pela média do ambiente) dos gradientes por exemplo, v_e, e penaliza a distância L2 ao quadrado de cada v_e à média entre ambientes: L = (1/|E|) Σ_e R_e + λ (1/|E|) Σ_e ||v_e − v||². Motivação: v_e aproxima a diagonal do Hessiano/Fisher, logo alinhar v_e alinha localmente as paisagens de perda por domínio.

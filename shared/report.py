@@ -1,4 +1,4 @@
-"""Tabelas e figuras do notebook final (notebooks/final.ipynb). Só lê o formato comum dos CSV."""
+"""Tabelas e figuras do notebook final (notebooks/TAAC_FishrEI_final.ipynb). Só lê o formato comum dos CSV."""
 from __future__ import annotations
 
 import numpy as np
