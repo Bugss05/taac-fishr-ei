@@ -2,7 +2,7 @@
 
 - **Referência:** Junhyun Nam, Hyuntak Cha, Sungsoo Ahn, Jaeho Lee, Jinwoo Shin. "Learning from Failure: Training Debiased Classifier from Biased Classifier". NeurIPS 2020. arXiv: https://arxiv.org/abs/2007.02561 (v2, 23 nov 2020). Proceedings: https://papers.nips.cc/paper_files/paper/2020/file/eddc3427c5d77843c2253f1e799fe933-Paper.pdf
 - **Repo oficial:** https://github.com/alinlab/LfF, commit `e66796ec117ea52d2e44176055b7ef7959680a1b` (22 out 2020). O README diz "Official PyTorch implementation" e cita o artigo. O artigo não liga para este repo (só para `alinlab/BAR`, o dataset, na mesma organização do laboratório de J. Shin, KAIST). Considero-o oficial.
-- **Nota de método:** o download direto do PDF (arXiv e NeurIPS) foi bloqueado pelo proxy; as citações vêm do WebFetch sobre os PDFs (páginas impressas da versão NeurIPS; apêndices só existem na v2 do arXiv, sem página confirmada).
+- **Nota de método:** citações extraídas dos PDFs (páginas impressas da versão NeurIPS; apêndices só existem na v2 do arXiv, sem página confirmada).
 
 ## O que faz
 Treina em simultâneo dois modelos: um enviesado f_B com Generalized Cross Entropy (GCE), que amplifica o atalho "fácil", e um modelo f_D com CE ponderada por W(x) = CE_B / (CE_B + CE_D), que dá mais peso aos exemplos onde f_B falha (presumivelmente bias-conflicting).
@@ -40,7 +40,7 @@ LfF: modelo enviesado (GCE) aponta exemplos difíceis; repesa-os no modelo final
 | Treino conjunto dos dois modelos | §3 | "our algorithm simultaneously trains a pair of neural networks" |
 | Não precisa de etiquetas de viés | §1, p. 2 | "Our scheme does not require expensive supervision on the bias" |
 | Avaliação em conjuntos não enviesado e conflituante | §2.1, p. 3 | "we consider two types of evaluation datasets: the unbiased and bias-conflicting evaluation sets" |
-| CMNIST 95% alinhado: Vanilla 77.63, LfF 85.39 (não enviesado) | Tabela 2, p. 7 | NÃO CONFIRMADO verbatim (valores via WebFetch) |
+| CMNIST 95% alinhado: Vanilla 77.63, LfF 85.39 (não enviesado) | Tabela 2, p. 7 | valores por confirmar no PDF |
 | Comparável a Group DRO, que usa etiquetas | §4.2 | "our model is comparable to Group DRO, which requires explicit labeling" |
 | Group DRO ganha em HeavyMakeup | §4.2 | "even outperforms on the unbiased evaluation set when the target attribute is HeavyMakeup" |
 | Ablação: f_B com CE não ajuda | §4 | "using the CE-trained model to compute relative difficulty does not help" |

@@ -1,59 +1,47 @@
 # taac-fishr-ei
 
-TAAC, Checkpoint 2 (11 de novembro): limitação do Fishr sem etiquetas de ambiente e proposta Fishr-EI.
-Divisão de tarefas no PDF desta pasta.
+TAAC, entrega final: limitação do Fishr sem etiquetas de ambiente e proposta Fishr-EI.
+
+## Começar por aqui
+
+| Quero | Abrir |
+|---|---|
+| **ler o trabalho** | `notebooks/TAAC_FishrEI_final.ipynb` (já executado, não é preciso instalar nada) e `slides/` |
+| **correr o código** | **[SETUP.md](SETUP.md)** (instalação e downloads), depois `notebooks/TAAC_FishrEI_run.ipynb` ou duplo clique em `RUN_ALL.bat` (teste de 2 minutos) |
+| ver os testes estatísticos | `notebooks/TAAC_FishrEI_tests.ipynb` |
+
+Correr tudo demora a maior parte de um dia numa GPU e usa cerca de 20 GB de disco. Por isso os resultados vão guardados em `results/`.
 
 ## Estrutura
 ```
 external/    clones dos repos oficiais (fishr, eiil). NÃO editar, fora do git
 shared/      results_io.py (formato único dos CSV), seeds.py, plotting.py
-theory/      Pessoa A: formulação, literatura, protocolo, toy_2d.ipynb
-cmnist/      Pessoa B: Colored MNIST
-waterbirds/  Pessoa C: Waterbirds sobre features da ResNet-50
-data/        dados e features, fora do git
+theory/      literatura, demonstrações, protocolo, exemplo sintético
+cmnist/      Colored MNIST
+waterbirds/  Waterbirds sobre features da ResNet-50
+noise_study/ estudo de ruído (4 datasets) e reparação
 results/     raw/ (um CSV por experiência), figures/ (PNG/PDF para os slides)
-notebooks/   checkpoint2_summary.ipynb
+notebooks/   TAAC_FishrEI_final (relatório), _run (correr), _tests (testes)
+slides/      apresentação final
 ```
-Cada pessoa só escreve na sua pasta e em `results/`.
 
-## Instalar
-Ambiente principal (Python 3.10+), com conda:
-```
-conda env create -f environment.yml && conda activate taac-fishr-ei
-```
-ou com venv (Windows):
-```
-python -m venv .venv
-.venv\Scripts\python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-.venv\Scripts\python -m pip install wilds pandas matplotlib pillow tabulate jupyter ipykernel scipy scikit-learn nbformat nbconvert pytest
-```
-Ambiente do repo oficial do Fishr (Pessoa B): `conda env create -f environment-fishr.yml`.
+## Instalar e correr
 
-Repos externos:
+Está tudo em [SETUP.md](SETUP.md). `python run_all.py` corre as experiências numa pasta à parte (`taac_run`), sem mexer em `results/`.
+Os passos de cada dataset estão em [cmnist/README.md](cmnist/README.md) e [noise_study/README.md](noise_study/README.md).
+O código oficial do Fishr usa um ambiente próprio (`environment-fishr.yml`) e os repositórios em `external/`:
 ```
 git clone https://github.com/alexrame/fishr external/fishr
 git clone https://github.com/ecreager/eiil external/eiil
 ```
 
-## Correr, por ordem (entrega)
-1. Instalar o ambiente (ver acima; o `environment.yml` já inclui scipy, scikit-learn, nbformat e pytest).
-2. Waterbirds (Pessoa C), por ordem: `python waterbirds/download_data.py`, `python waterbirds/extract_features.py`
-   (único passo pesado, GPU; ou usar as features float16 do zip), `python waterbirds/reference.py` (ERM de referência
-   por seed -> `data/waterbirds/ref_*.npz`), `python waterbirds/run_grid.py` (5 divisões x 10 seeds ->
-   `results/raw/waterbirds.csv`), `python waterbirds/xai_surrogate.py` (-> `results/xai/`).
-3. Colored MNIST (Pessoa B): [cmnist/README.md](cmnist/README.md) (escreve `results/raw/cmnist.csv`).
-4. `notebooks/final.ipynb`: por defeito só lê `results/raw/*.csv` e gera tabelas, testes e figuras
-   (`RUN_EXPERIMENTS = True` volta a correr tudo, com `QUICK` para uma grelha mínima).
-5. Testes: `python -m pytest tests -q`.
-
-Nomes das divisões (coluna `method`, iguais nos dois datasets): `true`, `random`, `erm_errors`, `eiil`, `fishr_ei`;
-no Waterbirds há ainda `erm` (referência) e `erm_control` (ERM parado no passo 300, controlo do calendário).
-`setting` = nível de ruído no CMNIST, `default` no Waterbirds.
+Nomes das divisões (coluna `method`): `true`, `random`, `erm_errors`, `eiil`, `fishr_ei`; no Waterbirds há ainda `erm` (referência)
+e `erm_control` (ERM parado no passo 300). `setting` = nível de ruído no Colored MNIST, `default` no Waterbirds.
 
 ## Estatística (`shared/stats.py`)
 Média e IC a 95% (t de Student sobre as seeds), Wilcoxon bilateral emparelhado por seed, `G = (nossa - aleatória) / (verdadeira - aleatória)`.
 Holm em **duas famílias**, por dataset: *principal* (decide a regra de sucesso) = Fishr-EI vs EIIL e Fishr-EI vs erros do ERM,
-em cada cenário (CMNIST 3 ruídos x 2 = 6 testes; Waterbirds 2); *secundária* (exploratória, anexo A6) = todas as outras comparações,
+em cada cenário (CMNIST 3 ruídos x 2 = 6 testes; Waterbirds 2); *secundária* (exploratória, ver o notebook de testes) = todas as outras comparações,
 com o seu próprio Holm. Com 5 seeds o p mínimo do Wilcoxon é 0.0625, por isso o Waterbirds usa 10.
 
 ## Seleção de hiperparâmetros

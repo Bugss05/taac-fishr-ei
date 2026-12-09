@@ -1,9 +1,8 @@
 """Helpers for the final notebook: load the saved results, build the tables and draw the figures.
 
 Everything here only reads files under results/. The experiments themselves live in cmnist/,
-waterbirds/ and noise_study/ and are started by run_experiments().
+waterbirds/ and noise_study/ and are started by run_all.py.
 """
-import subprocess
 import sys
 from pathlib import Path
 
@@ -64,21 +63,6 @@ def text_samples(name):
     display(Markdown("\n".join(lines)))
 
 
-def run_experiments(run, quick):
-    """Re-run every experiment (GPU and the datasets needed; see section 12 for times)."""
-    if not run:
-        print("Reading saved results (set RUN_EXPERIMENTS = True to retrain everything).")
-        return
-    py = sys.executable
-    steps = [["cmnist/run_grid.py"] + (["--seeds", "0", "1", "--fishr-steps", "50"] if quick else []), ["cmnist/xai.py"],
-             ["waterbirds/reference.py"] + (["--seeds", "0", "1", "--l2s", "1e-3"] if quick else []),
-             ["waterbirds/run_grid.py"] + (["--quick"] if quick else []), ["waterbirds/control_lambda0.py"], ["waterbirds/xai_surrogate.py"],
-             ["cmnist/diag_sweep.py", "--noises", "0.05", "0.25", "--seeds"] + (["0", "1"] if quick else [str(s) for s in range(10)]),
-             ["-m", "noise_study.orchestrate"] + (["--smoke"] if quick else [])]
-    for s in steps:
-        print("$ python", " ".join(s)); subprocess.run([py] + s, cwd=ROOT, check=True)
-
-
 # ----------------------------------------------------------------------------- background and reproduction
 def paper_vs_ours():
     lines = [l for l in (RES / "cmnist" / "fishr_reproduction.md").read_text(encoding="utf-8").splitlines() if l.startswith("| ")]
@@ -102,16 +86,26 @@ def results_table(df, res, dataset):
     summ = stats.summary_table(sub)
     metric = report.METRIC[dataset]
     G = stats.gap_closed_table(sub, metric=metric)
+    pur_name = "colour purity" if dataset == "cmnist" else "purity"
+    colour = None
+    if dataset == "cmnist":   # the common CSV stores purity against the benchmark environments; the text discusses the colour groups
+        ss = pd.read_csv(RES / "cmnist" / "split_stats.csv")
+        colour = ss.groupby([ss.setting.astype(float), "method"]).purity_color_group.mean()
     rows = []
     for _, r in summ.iterrows():
         m = r["method"]
         g = G[(G.setting == r["setting"]) & (G.method == m)]
         p, fam = report._p_vs_ours(res, dataset, r["setting"], m)
-        rows.append({"label noise" if dataset == "cmnist" else "setting": r["setting"], "split": NAME[m],
+        rows.append({"label noise" if dataset == "cmnist" else "setting": float(r["setting"]) if dataset == "cmnist" else r["setting"], "split": NAME[m],
                      "OOD test acc. (%)" if dataset == "cmnist" else "worst-group acc. (%)":
                          f"{100 * r[metric + '_mean']:.1f} ± {100 * r[metric + '_ci']:.1f}",
-                     "purity": r["partition_purity_mean"], "gap closed G": g.G.iloc[0] if len(g) and m not in ("erm", "erm_control") else np.nan,
+                     pur_name: colour[(float(r["setting"]), m)] if colour is not None else r["partition_purity_mean"], "gap closed G": g.G.iloc[0] if len(g) and m not in ("erm", "erm_control") else np.nan,
                      "Holm p (Fishr-EI vs this)": p, "family": {"principal": "primary", "secundária": "secondary"}.get(fam, ""), "_o": ORDER.index(m)})
+    if dataset == "cmnist":   # plain ERM: the reference model that every inferred split starts from
+        e = pd.read_csv(RES / "cmnist" / "erm_reference.csv")
+        for s, g in e.groupby("setting"):
+            rows.append({"label noise": s, "split": "ERM (no split)", "OOD test acc. (%)":
+                         f"{100 * g.test_acc.mean():.1f} ± {100 * 2.262 * g.test_acc.std() / np.sqrt(len(g)):.1f}", "_o": -1})
     t = pd.DataFrame(rows).sort_values([t for t in ("label noise", "setting") if t in rows[0]] + ["_o"]).drop(columns="_o")
     if dataset == "waterbirds":
         t = t.drop(columns="setting")
@@ -123,7 +117,7 @@ def verdict(res):
     prim = res[(res.family == "primary") & (res.a == "fishr_ei")]
     t = pd.DataFrame({"dataset": prim.dataset.map(DATASET), "label noise": prim.setting.replace("default", "none"), "Fishr-EI vs": prim.b.map(NAME),
                       "difference (points)": 100 * prim.mean_diff, "Holm p": prim.p_holm, "Fishr-EI better and significant": prim.a_better.map({True: "yes", False: "no"})})
-    return show(t, "Pre-registered rule: Fishr-EI must beat EIIL and the ERM-error split (paired Wilcoxon, Holm p < 0.05)",
+    return show(t, "Success rule: Fishr-EI must beat EIIL and the ERM-error split (paired Wilcoxon, Holm p < 0.05)",
                 formats={"Holm p": "{:.4f}"})
 
 
@@ -270,7 +264,7 @@ def fig_mechanism():
             ax.plot(cs, meas, color=colours[name], lw=2.2 if "Fishr-EI" in name else 1.3, label=name)
             ax.plot(cs, closed, color=colours[name], ls=":", lw=1)
         ax.set_yscale("symlog", linthresh=1e-6); ax.set_xlabel("confidence c of a shape-only predictor"); ax.set_ylabel("Fishr penalty")
-        ax.set_title("solid: measured; dotted: closed form", loc="left", fontsize=10)
+        ax.set_title("solid: measured; dotted: predicted", loc="left", fontsize=10)
         if row == 0: ax.legend(frameon=False, fontsize=8)
     plt.tight_layout(); plt.show()
 
@@ -310,7 +304,7 @@ def rule_summary():
                         "Holm p vs ERM errors": t["fishr_ei vs erm_errors"], "rule met": met.map({True: "yes", False: "no"})})
     out["_d"] = t.dataset.map(["waterbirds", "celebA", "civilcomments", "PACS"].index)
     out = out.sort_values(["_d", "noise"]).drop(columns="_d")
-    return show(out, "The pre-registered rule applied to every setting of the noise study (exploratory)",
+    return show(out, "The success rule applied to every setting of the noise study (exploratory)",
                 formats={"Holm p vs EIIL": "{:.3f}", "Holm p vs ERM errors": "{:.3f}", "noise": "{:.2f}"}, highlight=("rule met", "yes"))
 
 
@@ -334,7 +328,7 @@ def enrichment_table():
             g = dg[dg.method == m]
             rows.append({"dataset": DATASET[ds], "split": NAME[m], "small group (%)": 100 * g.frac_small.mean(),
                          "ERM errors in the small group (%)": 100 * g.errors_share_in_small.mean(),
-                         "minority, small group (%)": 100 * g.minority_rate_small.mean(), "minority, large group (%)": 100 * g.minority_rate_large.mean(),
+                         "against the shortcut, small group (%)": 100 * g.minority_rate_small.mean(), "against the shortcut, large group (%)": 100 * g.minority_rate_large.mean(),
                          "enrichment (×)": (g.minority_rate_small / g.minority_rate_large).mean(), "gain over random (points)": (f[m] - f["random"]).mean()})
     return show(pd.DataFrame(rows), "No injected noise: what the small group contains, and what it gives (10 seeds)", highlight=("split", NAME["fishr_ei"]))
 
@@ -347,5 +341,134 @@ def fig_enrichment():
         ax.scatter(dg.minority_rate_small / dg.minority_rate_large, (f.fishr_ei - f.random).loc[dg.index], marker=mk, label=DATASET[ds],
                    color=RUST if ds == "waterbirds" else (DARK if ds == "celebA" else MID))
     ax.axhline(0, color=LIGHT, ls="--"); ax.set_xscale("log"); ax.xaxis.set_minor_locator(plt.NullLocator())
-    ax.set_xticks([1, 2, 5, 10]); ax.set_xticklabels(["1×", "2×", "5×", "10×"]); ax.set_xlabel("minority enrichment of Fishr-EI's small group")
+    ax.set_xticks([1, 2, 5, 10]); ax.set_xticklabels(["1×", "2×", "5×", "10×"]); ax.set_xlabel("enrichment of the small group in examples against the shortcut")
     ax.set_ylabel("Fishr-EI minus random (points)"); ax.legend(frameon=False); plt.tight_layout(); plt.show()
+
+
+# ----------------------------------------------------------------------------- explanations added for the report
+def fig_toy():
+    """Why the second moment: four gradients that EIIL cannot tell apart and Fishr-EI can."""
+    g = np.array([[2, 0], [0, 2], [1, 1], [1, 1]], float)
+    w = np.array([1, 1]); s = g @ w; h = ((g - g.mean(0)) ** 2).sum(1)
+    col = [DARK, DARK, RUST, RUST]
+    fig, ax = plt.subplots(1, 3, figsize=(12, 3.3))
+    ax[0].plot([0, 2], [2, 0], ls="--", color=LIGHT)
+    for v, c in zip(g, col):
+        ax[0].annotate("", xy=v, xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2))
+    ax[0].set_xlim(-0.1, 2.3); ax[0].set_ylim(-0.1, 2.3); ax[0].set_aspect("equal")
+    ax[0].set_xlabel("gradient, coordinate 1"); ax[0].set_ylabel("coordinate 2"); ax[0].set_title("four per-example gradients", loc="left", fontsize=10)
+    ax[0].text(1.15, 1.0, "examples 3, 4", color=RUST, fontsize=9); ax[0].text(1.35, 0.12, "example 1", fontsize=9); ax[0].text(0.08, 1.95, "example 2", fontsize=9)
+    for a, v, title in ((ax[1], s, "EIIL sees one number each: all equal"), (ax[2], h, "Fishr-EI sees the spread h: two groups")):
+        a.bar(range(1, 5), v, color=col); a.set_xticks(range(1, 5)); a.set_xlabel("example"); a.set_ylim(0, 2.4); a.set_title(title, loc="left", fontsize=10)
+    plt.tight_layout(); plt.show()
+
+
+def advantage_table(df):
+    """How much of Fishr-EI's lead on Waterbirds is already there without the penalty."""
+    from scipy.stats import wilcoxon
+    c = pd.read_csv(RES / "controls" / "waterbirds_lambda0.csv")
+    best = c.groupby(["method", "setting"]).val_wga.mean().reset_index().sort_values("val_wga").groupby("method").tail(1).set_index("method").setting
+    wb = df[df.dataset == "waterbirds"]
+    z = lambda m: 100 * c[(c.method == m) & (c.setting == best[m])].set_index("seed").worst_group_acc
+    f = lambda m: 100 * wb[wb.method == m].set_index("seed").worst_group_acc
+    rows = []
+    for m in ("random", "erm_errors", "eiil", "true"):
+        a, b = z("fishr_ei") - z(m), f("fishr_ei") - f(m)
+        rows.append({"Fishr-EI against": NAME[m], "lead with λ = 0 (points)": a.mean(), "lead with the penalty (points)": b.mean(),
+                     "added by the penalty (points)": (b - a).mean(), "p (added by the penalty)": wilcoxon(b - a).pvalue})
+    return show(pd.DataFrame(rows), "Waterbirds: Fishr-EI's lead over each split, without and with Fishr's penalty (exploratory, uncorrected p)",
+                formats={"p (added by the penalty)": "{:.3f}"})
+
+
+def celeba_groups():
+    f = pd.read_csv(NS / "celebA_noise0.00" / "final.csv")
+    t = 100 * f.groupby("method")[["test_g0", "test_g1", "test_g2", "test_g3"]].mean()
+    t = t.reindex(["erm", "random", "fishr_ei", "true"]); t.index = t.index.map(NAME)
+    t.columns = ["man, not blond (with the shortcut)", "woman, not blond (against)", "man, blond (against)", "woman, blond (with the shortcut)"]
+    return show(t.reset_index().rename(columns={"method": "split"}), "CelebA, no injected noise: test accuracy per group (%), mean of 10 seeds",
+                highlight=("split", NAME["fishr_ei"]))
+
+
+def against_erm():
+    """Every setting of section 9 against plain ERM and the random split."""
+    T = pd.read_csv(NS / "T1_table.csv").pivot_table(index=["dataset", "noise"], columns="method", values="mean")
+    T = T.reindex(["waterbirds", "celebA", "civilcomments", "PACS"], level=0)
+    out = pd.DataFrame({"ERM": T.erm, "random split": T.random, "true environments": T.true, "Fishr-EI (ours)": T.fishr_ei,
+                        "true − random": T.true - T.random, "Fishr-EI − ERM": T.fishr_ei - T.erm}).reset_index()
+    out["dataset"] = out.dataset.map(DATASET)
+    return show(out, "Plain ERM against Fishr (worst group; PACS: held-out domain), %, mean of 10 seeds", formats={"noise": "{:.2f}"})
+
+
+# ----------------------------------------------------------------------------- the two extra experiments
+EX = RES / "extra"
+LAM_NAME = {0.0: "0", 1e2: "10²", 1e3: "10³", 1e4: "10⁴"}
+
+
+def _lam():
+    d = pd.read_csv(EX / "cmnist_lambda_all.csv")
+    return d.assign(step=d.lam.rank(method="dense").astype(int) - 1)
+
+
+def _ci(s):
+    return 2.262 * s.std() / np.sqrt(len(s))      # t, 10 seeds
+
+
+def fig_lambda(figsize=(11, 3.7)):
+    d = _lam(); erm = pd.read_csv(RES / "cmnist" / "erm_reference.csv").groupby("setting").test_acc.mean()
+    fig, axes = plt.subplots(1, 2, figsize=figsize, sharey=True)
+    for ax, nz in zip(axes, (0.05, 0.25)):
+        for m, lab, c, ls in (("ideal_cor", "ideal colour split", MID, "--"), ("true", NAME["true"], DARK, "-"), ("eiil", "EIIL", COL["eiil"], ":"),
+                              ("fishr_ei", NAME["fishr_ei"], RUST, "-")):
+            g = d[(d.noise == nz) & (d.split == m)].groupby("step").test_acc
+            ax.errorbar(range(5), 100 * g.mean(), yerr=100 * g.apply(_ci), color=c, ls=ls, marker="o", ms=4, capsize=2,
+                        lw=2.5 if m == "fishr_ei" else 1.2, label=lab)
+        ax.axhline(100 * erm[nz], color="#8C8C8C", lw=1, ls="-."); ax.text(4.1, 100 * erm[nz] + 1.5, "ERM", color="#6B6B6B", ha="right", fontsize=9)
+        ax.set_xticks(range(5), ["0", "10²", "10³", "10⁴", "9·10⁴\n(paper)"]); ax.set_title(f"label noise {nz}", loc="left"); ax.set_xlabel("λ, the weight of Fishr's penalty")
+    axes[0].set_ylabel("OOD test accuracy (%)"); axes[1].legend(frameon=False, fontsize=8, loc="lower right", bbox_to_anchor=(1, 0.1)); plt.tight_layout()
+    return fig
+
+
+def lambda_table():
+    d = _lam(); d = d[d.split == "fishr_ei"]
+    a = d.groupby(["noise", "step", "lam"]).agg(train=("train_acc", "mean"), test=("test_acc", "mean"), low=("collapsed", "sum")).reset_index()
+    t = pd.DataFrame({"label noise": a.noise, "λ": [LAM_NAME.get(v, "9·10⁴ (paper)") for v in a.lam], "train acc. (%)": 100 * a.train, "OOD test acc. (%)": 100 * a.test,
+                      "seeds below 60% in training": a.low.astype(int).astype(str) + "/10"})
+    return show(t, "Colored MNIST: Fishr-EI with other values of λ (10 seeds). Exploratory: no λ is selected here", formats={"label noise": "{:.2f}"})
+
+
+def _repair():
+    return pd.read_csv(EX / "repair" / "table.csv"), pd.read_csv(EX / "repair" / "tests.csv"), pd.read_csv(EX / "repair" / "per_seed.csv")
+
+
+def fig_repair(figsize=(7.5, 3.9)):
+    _, _, s = _repair()
+    fig, ax = plt.subplots(figsize=figsize)
+    for m, v, lab, c, ls, lw in (("random", "filter", "random split", COL["random"], "-", 1.3), ("erm", "filter", "ERM", DARK, ":", 1.5),
+                                 ("erm_errors", "filter", "ERM-error split", "#9A7B4F", "-", 1.3), ("eiil", "filter", "EIIL", "#4A6FA5", "-", 1.3),
+                                 ("fishr_ei", "filter", "Fishr-EI", RUST, "-", 2.8), ("fishr_ei", "original", "Fishr-EI without filter", RUST, "--", 1.8)):
+        g = s[(s.method == m) & (s.variant == v)].groupby("noise").worst_group_acc
+        ax.errorbar(range(4), g.mean(), yerr=g.apply(_ci), color=c, ls=ls, lw=lw, marker="o", ms=4, capsize=2, label=lab)
+    ax.set_xticks(range(4), ["0%", "5%", "10%", "25%"]); ax.set_xlabel("flipped training labels"); ax.set_ylabel("worst-group accuracy (%)")
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(1, 1), title="with the filter, except dashed")
+    plt.tight_layout()
+    return fig
+
+
+def repair_table():
+    r, _, _ = _repair()
+    r["acc"] = [f"{m:.1f}" + (f" ({100 * k:.0f}%)" if k > 0 else "") for m, k in zip(r["mean"], r.rho)]
+    cols = {"Fishr-EI": ("fishr_ei", "original"), "Fishr-EI by class": ("fishr_ei", "class"), "Fishr-EI + filter": ("fishr_ei", "filter"),
+            "Fishr-EI + filter, by class": ("fishr_ei", "filter + class"), "EIIL + filter": ("eiil", "filter"), "ERM errors + filter": ("erm_errors", "filter"),
+            "random + filter": ("random", "filter"), "ERM + filter": ("erm", "filter"), "true environments": ("true", "original")}
+    t = pd.DataFrame({k: r[(r.method == m) & (r.variant == v)].set_index("noise").acc for k, (m, v) in cols.items()}).rename_axis("label noise").reset_index()
+    return show(t, "Waterbirds: worst-group accuracy (%), mean of 10 seeds. In brackets, the fraction of examples removed, when validation chose to remove any",
+                formats={"label noise": "{:.2f}"})
+
+
+def repair_tests():
+    _, t, _ = _repair()
+    t = t[t.family == "primary"].copy()
+    t["improved"] = t.wins.astype(str) + "/10"
+    t = t[["variant", "noise", "diff", "improved", "p", "p_holm"]].sort_values(["variant", "noise"])
+    t.columns = ["repair", "label noise", "gain over Fishr-EI (points)", "seeds improved", "p (Wilcoxon)", "p (Holm, 12 tests)"]
+    return show(t, "Each repair against the original Fishr-EI", formats={"label noise": "{:.2f}", "gain over Fishr-EI (points)": "{:+.1f}", "p (Wilcoxon)": "{:.3f}", "p (Holm, 12 tests)": "{:.3f}"})

@@ -13,7 +13,7 @@ def clean(ax, grid="y"):
     if grid: ax.grid(axis=grid, color="#E3E3E3", lw=.8); ax.set_axisbelow(True)
 
 # ---------------------------------------------------------------- digits (MNIST, 14x14, red/green as in Arjovsky et al.)
-R = "/root/datasets/mnist/MNIST/raw/"
+R = __import__("os").path.expanduser("~/datasets/mnist/MNIST/raw/")
 with open(R + "t10k-images-idx3-ubyte", "rb") as f: _, n, h, w = struct.unpack(">IIII", f.read(16)); X = np.frombuffer(f.read(), np.uint8).reshape(n, h, w)
 with open(R + "t10k-labels-idx1-ubyte", "rb") as f: f.read(8); Y = np.frombuffer(f.read(), np.uint8)
 GREEN, RED = (75, 175, 60), (215, 75, 40)

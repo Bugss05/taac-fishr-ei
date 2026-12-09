@@ -1,25 +1,7 @@
+# conda env create -f environment.yml      then PyTorch and requirements.txt: see SETUP.md
 name: taac-fishr-ei
 channels:
   - conda-forge
-  - defaults
 dependencies:
-  - python=3.11
-  - numpy
-  - pandas
-  - scipy
-  - scikit-learn
-  - nbformat
-  - nbconvert
-  - pytest
-  - matplotlib
-  - pillow
-  - tabulate
-  - scipy
-  - scikit-learn
-  - jupyter
+  - python=3.12
   - pip
-  - pip:
-      - --extra-index-url https://download.pytorch.org/whl/cu121
-      - torch
-      - torchvision
-      - wilds

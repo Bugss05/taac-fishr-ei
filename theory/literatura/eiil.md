@@ -2,7 +2,7 @@
 
 - **Referência completa:** Elliot Creager, Jörn-Henrik Jacobsen, Richard Zemel. "Environment Inference for Invariant Learning". ICML 2021 (PMLR 139). arXiv: https://arxiv.org/abs/2010.07249
 - **Repo oficial:** https://github.com/ecreager/eiil, commit `0e9daed7198ea7206b9cd673982b6f2823f28a2f` (10 jun 2021). Confirmado como oficial: o README.md:2 diz "This code accompanies the paper [Environment Inference for Invariant Learning]" e agradece aos coautores (README.md:4). O repo só tem código para o SEM sintético e o Colored MNIST; **não há código para Waterbirds, CivilComments nem Adult**.
-- **Nota de método:** o acesso direto a arxiv.org/PMLR por curl foi bloqueado pelo proxy; o texto do artigo foi lido pelo WebFetch (PDF do arXiv) e cada citação abaixo foi confirmada numa segunda passagem como "exata". O texto extraído não tem números de página, por isso as referências são por secção/tabela/figura.
+- **Nota de método:** texto extraído do PDF do arXiv, sem números de página, por isso as referências são por secção/tabela/figura.
 
 ## O que faz
 Duas fases: (1) Environment Inference (EI): com um modelo de referência fixo (tipicamente ERM), otimiza atribuições suaves q(e|x_i,y_i) a 2 ambientes que **maximizam a penalização IRMv1**; (2) treina um método invariante (IRM, ou GroupDRO) de raiz com os ambientes inferidos.

@@ -47,7 +47,7 @@ def toy_table():
             break
         v = line.split()
         rows.append({"label noise": float(v[0]), "ERM weight on shape": float(v[1]), "ERM weight on colour": float(v[2]),
-                     "Fishr-EI purity": float(v[3]), "ERM-error split purity": float(v[5]), "trivial purity (one group)": float(v[-1])})
+                     "Fishr-EI purity": float(v[3]), "ERM-error split purity": float(v[6]), "trivial purity (one group)": float(v[-1])})
     return show(pd.DataFrame(rows), "Linear toy of Checkpoint 2 (5 seeds): purity of the recovered colour groups", digits=3,
                 formats={"label noise": "{:.2f}", "ERM weight on shape": "{:.2f}", "ERM weight on colour": "{:.2f}"})
 

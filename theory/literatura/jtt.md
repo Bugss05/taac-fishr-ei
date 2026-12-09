@@ -2,7 +2,7 @@
 
 - **Referência:** Evan Zheran Liu, Behzad Haghgoo, Annie S. Chen, Aditi Raghunathan, Pang Wei Koh, Shiori Sagawa, Percy Liang, Chelsea Finn. "Just Train Twice: Improving Group Robustness without Training Group Information". ICML 2021, PMLR 139. arXiv: https://arxiv.org/abs/2107.09044
 - **Repo oficial:** https://github.com/anniesch/jtt (ligado na secção 6 do artigo, "Reproducibility"; o README.md:3-5 liga de volta ao artigo; `anniesch` = Annie S. Chen, coautora). Commit lido: `1de6cc5b65e56e8d4db9ad6beb27c3070ba3ee1b`.
-- **Nota de método:** o download direto do PDF do arXiv foi bloqueado pelo proxy (403); o artigo foi lido via WebFetch (extração de texto). As citações abaixo vêm dessa extração; números de página não estavam visíveis, por isso dou só a secção.
+- **Nota de método:** texto extraído do PDF do arXiv, sem números de página, por isso só se indica a secção.
 
 ## O que faz
 Duas fases: (1) treina um ERM de identificação durante T épocas e define o conjunto de erros E (exemplos de treino mal classificados); (2) treina um segundo ERM com E sobreamostrado λ_up vezes.

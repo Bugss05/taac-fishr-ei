@@ -7,7 +7,7 @@ com `method` em {true, random, erm_errors, eiil, fishr_ei} (+ erm, erm_control n
 Correção de Holm: DUAS FAMÍLIAS separadas, dentro de cada dataset (ver `family_of`).
   principal   (decide a regra de sucesso): fishr_ei vs eiil e fishr_ei vs erm_errors, em cada
               `setting`. CMNIST: 3 ruídos x 2 = 6 testes. Waterbirds: 1 cenário x 2 = 2 testes.
-  secundária  (exploratória, anexo A6): todas as outras comparações par-a-par entre métodos,
+  secundária  (exploratória, ver o notebook de testes): todas as outras comparações par-a-par entre métodos,
               com o seu próprio Holm. Não entra na decisão.
 Misturar as duas famílias faria as comparações exploratórias gastar o alfa da principal.
 
